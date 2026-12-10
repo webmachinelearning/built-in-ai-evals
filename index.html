@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  Copyright 2026 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Built-in AI Evals: Prompt API runner</title>
+<style>
+  body { font: 14px system-ui, sans-serif; max-width: 72rem; margin: 1rem auto; padding: 0 1rem; }
+  fieldset { margin: .5rem 0; } label { margin-right: 1rem; white-space: nowrap; }
+  input[type=text] { width: 20rem; } input[type=number] { width: 4rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  td, th { border-bottom: 1px solid #ddd; padding: 4px; text-align: left; vertical-align: top; }
+  td:last-child { white-space: pre-wrap; max-width: 40rem; } .fail { color: #b00; }
+</style>
+<h1>Prompt API runner</h1>
+<p id="env"></p>
+<p>Runs prompts on this device's model; results stay in this page unless you download them.
+  Runs use battery and compute, and the browser may first download a model.</p>
+<fieldset><legend>About this run (saved in the bundle with browser versions and coarse device info)</legend>
+  <label>Model <input id="model" type="text" placeholder="e.g. Gemini Nano v3, Aion Instruct"></label>
+  <label>Notes <input id="notes" type="text" placeholder="e.g. channel, flags, device class"></label>
+</fieldset>
+<fieldset><legend>Cases <input id="file" type="file" accept=".jsonl" aria-label="Load cases from a JSONL file"></legend>
+  <span id="categories"></span>
+</fieldset>
+<fieldset><legend>Sampling modes</legend><span id="modes"></span>
+  <label>Repetitions <input id="reps" type="number" min="1" value="3"></label>
+</fieldset>
+<button id="start">Run</button> <button id="stop" disabled>Stop</button>
+<button id="save" disabled>Download bundle</button> <span id="status" role="status"></span>
+<table><caption>Responses</caption>
+  <thead><tr><th>Case</th><th>Mode</th><th>#</th><th>TTFT / total ms</th><th>Checks</th><th>Output</th></tr></thead>
+  <tbody id="rows"></tbody></table>
+<script type="module">
+import { SAMPLING_MODES, run } from './runner.js';
+import { runChecks } from './metrics.js';
+
+const $ = (id) => document.getElementById(id);
+let cases = [], bundle = null, controller = null;
+
+const parseJsonl = (text) => text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+const checkboxes = (el, name, values, isChecked) => el.replaceChildren(...values.map((value) => {
+  const label = document.createElement('label');
+  label.append(Object.assign(document.createElement('input'), { type: 'checkbox', name, value, checked: isChecked(value) }), ` ${value}`);
+  return label;
+}));
+const selected = (name) => [...document.querySelectorAll(`input[name=${name}]:checked`)].map((i) => i.value);
+// Browsers ignore unknown create() options, so check for the attribute instead.
+const hasSamplingMode = () => 'samplingMode' in (globalThis.LanguageModel?.prototype ?? {});
+
+function loadCases(list) {
+  cases = list;
+  checkboxes($('categories'), 'category', [...new Set(cases.map((c) => c.category))], () => true);
+}
+
+async function describeEnv() {
+  const hints = await navigator.userAgentData?.getHighEntropyValues(['fullVersionList', 'platform', 'platformVersion']);
+  return { userAgent: navigator.userAgent, browsers: hints?.fullVersionList,
+    platform: [hints?.platform, hints?.platformVersion].filter(Boolean).join(' '),
+    cores: navigator.hardwareConcurrency, memoryGB: navigator.deviceMemory, samplingModeSupported: hasSamplingMode() };
+}
+
+function addRow(r, c) {
+  const checks = r.output === null ? {} : runChecks(c, r.output);
+  const failed = [...(r.truncated ? ['truncated'] : []), ...Object.keys(checks).filter((k) => !checks[k])];
+  const tr = $('rows').insertRow();
+  [r.caseId, r.samplingMode, r.rep, `${r.ttftMs ?? '-'} / ${r.totalMs ?? '-'}`,
+    r.unsupported ? 'unsupported' : r.error ? 'error' : failed.length ? `✗ ${failed.join(', ')}` : '✓', r.error ?? r.output]
+    .forEach((v, i) => Object.assign(tr.insertCell(), { textContent: v, className: i === 4 && v !== '✓' ? 'fail' : '' }));
+}
+
+$('start').onclick = async () => {
+  if (!globalThis.LanguageModel) return ($('status').textContent = 'LanguageModel is not available in this browser.');
+  // Model downloads need this click's user activation, so start any download before other work.
+  if (['downloadable', 'downloading'].includes(await LanguageModel.availability())) {
+    $('status').textContent = 'Downloading model...';
+    const monitor = (m) => m.addEventListener('downloadprogress', (e) => {
+      $('status').textContent = `Downloading model: ${Math.round((e.loaded / (e.total || 1)) * 100)}%`;
+    });
+    try { (await LanguageModel.create({ monitor })).destroy(); } catch (e) { return ($('status').textContent = `${e.name}: ${e.message}`); }
+  }
+  const chosen = cases.filter((c) => selected('category').includes(c.category));
+  const modes = selected('mode'), reps = Number($('reps').value);
+  controller = new AbortController();
+  bundle = { format: 'prompt-api-evals/bundle@0.1', model: $('model').value, notes: $('notes').value,
+    startedAt: new Date().toISOString(), env: await describeEnv(), cases: chosen, responses: [] };
+  globalThis.bundle = bundle; // For automation, such as WebDriver or crossbench.
+  $('rows').replaceChildren();
+  [$('start').disabled, $('stop').disabled, $('save').disabled] = [true, false, false];
+  const total = chosen.length * modes.length * reps;
+  $('status').textContent = `0 / ${total}`;
+  try {
+    const result = await run({ LanguageModel, cases: chosen, modes, reps, signal: controller.signal,
+      onResponse: (r, c) => {
+        bundle.responses.push(r);
+        addRow(r, c);
+        $('status').textContent = `${bundle.responses.length} / ${total}`;
+      } });
+    bundle.availability = result.availability;
+    $('status').textContent += ' done';
+  } catch (e) {
+    $('status').textContent += ` stopped (${e.name})`;
+  }
+  bundle.finishedAt = new Date().toISOString();
+  [$('start').disabled, $('stop').disabled] = [false, true];
+};
+$('stop').onclick = () => controller?.abort();
+$('save').onclick = () => {
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const name = `${bundle.startedAt.slice(0, 10)}-${slug(bundle.model || 'unknown-model')}.json`;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 1)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+};
+$('file').onchange = async (e) => loadCases(parseJsonl(await e.target.files[0].text()));
+
+checkboxes($('modes'), 'mode', SAMPLING_MODES, (m) => hasSamplingMode() || m === 'balanced');
+$('env').textContent = !globalThis.LanguageModel ? 'LanguageModel not detected; see the README for supported browsers.'
+  : hasSamplingMode() ? 'LanguageModel and samplingMode detected.'
+    : 'LanguageModel detected, but not samplingMode: every mode will use the default.';
+loadCases(parseJsonl(await (await fetch('data/prompts.jsonl')).text()));
+</script>
