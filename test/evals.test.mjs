@@ -1,0 +1,139 @@
+/*!
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { callJudge, formatPrompt, judgeTasks, labelRuns, report, verdict } from '../eval.mjs';
+import { diversity, isLoop, matchesFields, matchesSchema, runChecks } from '../metrics.js';
+import { run, toPrompt } from '../runner.js';
+
+const cases = (await readFile(new URL('../data/prompts.jsonl', import.meta.url), 'utf8'))
+  .split('\n').filter(Boolean).map((l) => JSON.parse(l));
+
+test('data/prompts.jsonl cases follow data/README.md', () => {
+  const checkNames = ['json', 'fields', 'equals', 'includes', 'excludes', 'maxWords', 'maxLength', 'bullets', 'lines', 'noPreamble'];
+  assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
+  for (const c of cases) {
+    assert.ok(c.category && c.purpose && (c.prompt || c.messages) && Object.keys(c.checks ?? {}).length, c.id);
+    assert.deepEqual(Object.keys(c.checks).filter((k) => !checkNames.includes(k)), [], c.id);
+    assert.ok((c.languages ?? ['en']).every((l) => ['en', 'es', 'ja', 'de', 'fr'].includes(l)), c.id);
+    if (c.regex) new RegExp(c.regex, 'u');
+    if (c.messages) assert.notEqual(toPrompt(c).input[0].role, 'system', c.id);
+    if (c.checks.maxWords) assert.ok(!(c.languages ?? []).some((l) => ['ja', 'zh', 'th'].includes(l)), c.id);
+  }
+});
+
+test('runChecks validates constraints, fields, and prefixed replies', () => {
+  const c = { schema: { type: 'object', required: ['n'], properties: { n: { type: 'integer', minimum: 1 } },
+    additionalProperties: false }, checks: { fields: { n: 2 }, maxWords: 3 } };
+  assert.deepEqual(runChecks(c, '{"n": 2}'), { schema: true, fields: true, maxWords: true });
+  assert.deepEqual(runChecks(c, '{"n": 2.5}'), { schema: false, fields: false, maxWords: true });
+  assert.equal(runChecks(c, 'nope').schema, false);
+  assert.equal(matchesSchema(null, { type: ['string', 'null'] }), true);
+  assert.equal(matchesSchema(['a', 'b', 'c'], { type: 'array', maxItems: 2 }), false);
+  assert.equal(matchesFields({ city: 'Accra', items: [{ q: 1 }, { q: 2 }] }, { city: 'accra', items: [{ q: 2 }] }), true);
+  assert.equal(matchesFields({ name: null }, { name: null }), true);
+  const prefixed = { messages: [{ role: 'user', content: 'u' }, { role: 'assistant', content: '["a", ', prefix: true }],
+    checks: { json: { type: 'array', minItems: 3, maxItems: 3 } } };
+  assert.deepEqual(runChecks(prefixed, '"b", "c"]'), { json: true });
+  const k = { regex: '^(yes|no)$', checks: { equals: 'yes', bullets: 2, lines: 1, noPreamble: true, maxLength: 3 } };
+  assert.deepEqual(runChecks(k, 'yes'), { regex: true, equals: true, bullets: false, lines: true, noPreamble: true, maxLength: true });
+  assert.equal(runChecks(k, 'Sure, yes').noPreamble, false);
+  assert.equal(runChecks(k, 'Here’s the answer: yes').noPreamble, false);
+  assert.equal(runChecks(k, 'Hi everyone! yes').noPreamble, true);
+  assert.equal(runChecks({ checks: { includes: ['7:00 AM'], excludes: ['a  b'] } }, 'Reopens 7:00\u202fAM a b').includes, true);
+  assert.equal(runChecks({ checks: { excludes: ['a  b'] } }, 'a  b').excludes, false);
+  assert.equal(runChecks({ checks: { maxLength: 5 } }, '会議は十時').maxLength, true);
+});
+
+test('isLoop and diversity separate predictable from creative output', () => {
+  assert.equal(isLoop('the cat sat down '.repeat(5)), true);
+  assert.equal(isLoop('写真を保存することができます。'.repeat(4)), true);
+  assert.equal(isLoop('A short, varied sentence.'), false);
+  assert.equal(isLoop('写真を保存することができます。友達と共有することができます。アルバムを作成することができます。設定を変更することができます。'), false);
+  assert.equal(isLoop('您可以在设置中更改语言。您可以在设置中关闭通知。您可以在设置中管理账户。您可以在设置中查看隐私。'), false);
+  assert.deepEqual(diversity(['same', 'same', 'same']), { unique: 1 / 3, jaccard: 0, distinct2: null });
+  assert.deepEqual(diversity(['red fox runs', 'blue whale swims']), { unique: 1, jaccard: 1, distinct2: 1 });
+  assert.equal(diversity(['会議は十時からです', '会議は十時からです。']).jaccard, 0);
+  const ja = diversity(['会議は十時からです', '十時から会議です']);
+  assert.ok(ja.jaccard > 0 && ja.jaccard < 1 && ja.distinct2 !== null);
+});
+
+test('toPrompt moves system and earlier turns into initialPrompts', () => {
+  const { initialPrompts, input } = toPrompt({ messages: [
+    { role: 'system', content: 's' }, { role: 'user', content: 'u1' }, { role: 'assistant', content: 'a1' },
+    { role: 'user', content: 'u2' }, { role: 'assistant', content: '["red", ', prefix: true }] });
+  assert.deepEqual(initialPrompts.map((m) => m.content), ['s', 'u1', 'a1']);
+  assert.deepEqual(input.map((m) => m.content), ['u2', '["red", ']);
+});
+
+test('run() records unsupported languages apart from errors, and stops runaway output', async () => {
+  const seen = [];
+  class FakeModel {
+    static async availability({ expectedInputs }) {
+      const lang = expectedInputs?.[0].languages[0];
+      if (lang === 'fr') throw new DOMException('bad opt', 'InvalidStateError');
+      return lang === 'ja' ? 'unavailable' : 'available';
+    }
+    static async create(o) { return new FakeModel(o.samplingMode); }
+    constructor(mode) { this.samplingMode = mode; }
+    async *promptStreaming(input, { responseConstraint }) {
+      if (input === 'fail') throw new DOMException('broken', 'UnknownError');
+      seen.push(responseConstraint);
+      if (input === 'loop') for (;;) yield 'no ';
+      yield 'ye'; yield 's';
+    }
+    destroy() {}
+  }
+  const base = { category: 'deterministic', regex: '^(yes|no)$' };
+  const { responses } = await run({ LanguageModel: FakeModel, modes: ['most-predictable'], reps: 1,
+    cases: [{ ...base, id: 'en', prompt: 'Yes?' }, { ...base, id: 'ja', prompt: 'はい?', languages: ['ja'] },
+      { ...base, id: 'fr', prompt: 'Oui?', languages: ['fr'] }, { ...base, id: 'x', prompt: 'fail' },
+      { ...base, id: 'loop', prompt: 'loop' }] });
+  assert.deepEqual(responses.map((r) => [r.output?.length > 3 ? 'long' : r.output, !!r.unsupported, r.error?.split(':')[0] ?? null, !!r.truncated]),
+    [['yes', false, null, false], [null, true, 'availability() is "unavailable" for these options', false],
+      [null, false, 'InvalidStateError', false], [null, false, 'UnknownError', false], ['long', false, null, true]]);
+  assert.equal(responses[0].resolvedMode, 'most-predictable');
+  assert.ok(seen[0] instanceof RegExp);
+});
+
+test('report, judge tasks, and verdicts', async () => {
+  const c = { id: 'x', category: 'creative', prompt: 'Name a color.', checks: { maxWords: 3 } };
+  const env = { samplingModeSupported: true, browsers: [{ brand: 'Google Chrome', version: '161' }] };
+  const r = (rep, output) => ({ caseId: 'x', samplingMode: 'balanced', rep, output, ttftMs: 10 });
+  const runs = [{ label: 'A', bundle: { env, cases: [c], responses: [r(1, 'red'), r(2, 'blue')] } },
+    { label: 'B', bundle: { env, cases: [c], responses: [r(1, 'red red red red red'), { ...r(2, null), unsupported: true }] } }];
+  const tasks = judgeTasks(runs, { quality: '{{response}}', creativity: '{{response}}', pairwise: '{{a}}/{{b}}' });
+  assert.deepEqual(tasks.map((t) => [t.run, t.rep, t.rubric ?? 'ab']), [['A', 1, 'quality'], ['A', 1, 'creativity'],
+    ['A', 2, 'quality'], ['A', 2, 'creativity'], ['B', 1, 'quality'], ['B', 1, 'creativity'], [undefined, 1, 'ab']]);
+  assert.ok(tasks.every((t) => /^[0-9a-f]{12}$/.test(t.id)) && new Set(tasks.map((t) => t.id)).size === tasks.length);
+  const verdicts = [verdict(tasks[0], { score: 4 }), verdict(tasks[6], { winner: 'A' })];
+  assert.equal(verdicts[1].winner, 'a');
+  const md = report(runs, verdicts, 'judge-x');
+  assert.match(md, /\| A \| Google Chrome 161 \| supported \| 2 \| 0 \| 0 \| 100% \| 0% \| 10 \| 4\.00 \|/);
+  assert.match(md, /\| B \| Google Chrome 161 \| supported \| 2 \| 0 \| 1 \| 0% \| 0% \| 10 \| - \|/);
+  assert.match(md, /\| A \| creative \| 0 \| 100% \| 100% \| 0% \|/);
+  assert.match(md, /\| A \| balanced \| 100% \| 1 \| 100% \| - \| 1\.00 \| 0% \| 10 \|/);
+  assert.match(md, /0 of 1 cases pass[^]*\| x \| creative \| 100% \| 0% \|/);
+  assert.match(md, /## Failures[^]*\| B \| x \| 1\/1 \| maxWords \| red red red red red \|/);
+  assert.match(md, /\| creative \| balanced \| 1 \| 0 \| 0 \|/);
+  assert.deepEqual(labelRuns(['a/gemma.json', 'b/gemma.json'], [{ model: 'Gemma' }, { model: 'Gemma' }]).map((x) => x.label),
+    ['gemma #1', 'gemma #2']);
+  assert.match(formatPrompt({ messages: [{ role: 'assistant', content: 'x', prefix: true }], regex: '^a$' }), /prefix.*\n.*regex/);
+  const fetchFn = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"score": 5}' }] } }] }) });
+  assert.equal(await callJudge('gemini:test', 'prompt', undefined, fetchFn), '{"score": 5}');
+});
