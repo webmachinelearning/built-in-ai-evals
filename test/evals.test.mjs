@@ -57,6 +57,7 @@ test('runChecks validates constraints, fields, and prefixed replies', () => {
   assert.equal(orderOk([{ name: 'OAT FLAT WHITES', quantity: 2 }, { name: 'CARDAMOM BUN', quantity: 1 }]), true);
   assert.equal(orderOk([{ name: 'cardamom bun', quantity: 1 }, { name: 'oat flat white', quantity: 2 }]), true);
   assert.equal(orderOk([{ name: 'oat flat white', quantity: 1 }, { name: 'cardamom bun', quantity: 2 }]), false);
+  assert.equal(orderOk([{ name: 'oat fLaT wHiTe', quantity: 2 }, { name: 'cArDaMoM bun', quantity: 1 }]), false);
   assert.equal(runChecks(order, JSON.stringify({ pickupName: null, items: [{ name: 'flat white' }, { name: 'cardamom' }] })).json, false);
   const k = { regex: '^(yes|no)$', checks: { equals: 'yes', bullets: 2, lines: 1, noPreamble: true, maxLength: 3 } };
   assert.deepEqual(runChecks(k, 'yes'), { regex: true, equals: true, bullets: false, lines: true, noPreamble: true, maxLength: true });
