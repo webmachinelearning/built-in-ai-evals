@@ -48,6 +48,7 @@ Its approach draws on the W3C [Design Principles](https://www.w3.org/TR/design-p
    Pages can't detect the model, so this label is what makes bundles comparable.
 3. Choose categories, sampling modes, and repetitions, then click **Run**.
    The defaults send 441 short prompts (21 cases × 7 modes × 3 repetitions), or 63 (`balanced` only) in browsers that don't expose `samplingMode`; the first run may download a model.
+   For `samplingMode` calibration runs, consider 5 or more repetitions of the `writing` and `creative` categories to reduce pairwise noise between adjacent presets.
 4. Click **Download bundle** when done (or after **Stop**) to save `YYYY-MM-DD-<model>.json`.
 
 Browser setup, as of December 2026:
@@ -92,12 +93,12 @@ The report (`report.md`, plus `report.json` with every judge verdict) has these 
 | --- | --- |
 | Runs | Per bundle: browser, `samplingMode` support, errors, unsupported responses, check pass rate, loops (repeated phrases, or output cut off at 2,000 characters), time to first token |
 | By category | Check pass rates, output uniqueness (to catch unstable answers), and loops per category |
-| By sampling mode | Correctness, loops, and variety across repetitions of writing and creative cases (`Variety n`, unique outputs, Distinct-2, Jaccard mean and min-max range) per mode |
+| By sampling mode | Per mode: checks pass, loops, and median TTFT across all categories; variety metrics across repetitions of writing and creative cases only (`Variety n`, unique outputs, Distinct-2, Jaccard distance mean and min-max range, where 0 is identical and 1 is disjoint) |
 | Cases | Each case's pass rate per bundle, showing which cases are portable across models |
 | Failures | Failing `(run, case)` pairs with failed check names or errors and a sample output |
 | A/B | For two bundles: A better, B better, or Interchangeable (either response would work for a developer) |
 
-Check pass rates count errors as failures and leave out unsupported responses.
+Check pass rates count errors and loops (truncated or repeated) as failures, and leave out unsupported responses.
 Judges never see the browser, model, or sampling mode, and A/B comparisons alternate response order.
 Rubrics tag prompts and responses as data, but a response can still try to sway a judge, so review contributed bundles before judging them.
 LLM judges can favor models like themselves, so prefer a judge from a different vendor than the models evaluated, or compare several judges.

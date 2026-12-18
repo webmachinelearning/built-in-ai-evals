@@ -47,7 +47,7 @@
   <tbody id="rows"></tbody></table>
 <script type="module">
 import { SAMPLING_MODES, run } from './runner.js';
-import { runChecks } from './metrics.js';
+import { isLoop, runChecks } from './metrics.js';
 
 const $ = (id) => document.getElementById(id);
 let cases = [], bundle = null, controller = null;
@@ -76,7 +76,8 @@ async function describeEnv() {
 
 function addRow(r, c) {
   const checks = r.output === null ? {} : runChecks(c, r.output);
-  const failed = [...(r.truncated ? ['truncated'] : []), ...Object.keys(checks).filter((k) => !checks[k])];
+  const failed = [...(r.truncated ? ['truncated'] : r.output !== null && isLoop(r.output) ? ['loop'] : []),
+    ...Object.keys(checks).filter((k) => !checks[k])];
   const tr = $('rows').insertRow();
   [r.caseId, r.samplingMode, r.rep, `${r.ttftMs ?? '-'} / ${r.totalMs ?? '-'}`,
     r.unsupported ? 'unsupported' : r.error ? 'error' : failed.length ? `✗ ${failed.join(', ')}` : '✓', r.error ?? r.output]
@@ -96,21 +97,20 @@ $('start').onclick = async () => {
   const chosen = cases.filter((c) => selected('category').includes(c.category));
   const modes = selected('mode'), reps = Number($('reps').value);
   controller = new AbortController();
-  bundle = { format: 'prompt-api-evals/bundle@0.1', model: $('model').value, notes: $('notes').value,
-    startedAt: new Date().toISOString(), env: await describeEnv(), cases: chosen, responses: [] };
+  bundle = { format: 'built-in-ai-evals/bundle@0.1', model: $('model').value, notes: $('notes').value,
+    startedAt: new Date().toISOString(), env: await describeEnv(), availability: {}, cases: chosen, responses: [] };
   globalThis.bundle = bundle; // For automation, such as WebDriver or crossbench.
   $('rows').replaceChildren();
   [$('start').disabled, $('stop').disabled, $('save').disabled] = [true, false, false];
   const total = chosen.length * modes.length * reps;
   $('status').textContent = `0 / ${total}`;
   try {
-    const result = await run({ LanguageModel, cases: chosen, modes, reps, signal: controller.signal,
+    await run({ LanguageModel, cases: chosen, modes, reps, signal: controller.signal, availability: bundle.availability,
       onResponse: (r, c) => {
         bundle.responses.push(r);
         addRow(r, c);
         $('status').textContent = `${bundle.responses.length} / ${total}`;
       } });
-    bundle.availability = result.availability;
     $('status').textContent += ' done';
   } catch (e) {
     $('status').textContent += ` stopped (${e.name})`;

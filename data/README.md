@@ -63,7 +63,7 @@ Each line of [`prompts.jsonl`](prompts.jsonl) is one case:
 | `category` | One of the categories above |
 | `purpose` | One sentence: the web feature, who it helps, and what the case measures |
 | `prompt` or `messages` | A user string, or `{role, content, prefix?}` messages; system and earlier turns become `initialPrompts` |
-| `schema` or `regex` | Optional `responseConstraint`: a JSON Schema object or a regular expression string |
+| `schema` or `regex` | Optional `responseConstraint`: a JSON Schema object or a regular expression string (tested against the generated reply) |
 | `languages` | Optional BCP 47 input and output languages (default `["en"]`) |
 | `checks` | At least one of: `fields` (expected JSON values; arrays match by containment), `json` (a JSON Schema the reply must match), `equals`, `includes`, `excludes` (case-insensitive), `maxWords`, `maxLength`, `bullets`, `lines`, and `noPreamble` (English only); checks see any assistant prefix plus the reply |
 | `rubrics` | Optional rubric names, overriding the category defaults in `eval.mjs` |

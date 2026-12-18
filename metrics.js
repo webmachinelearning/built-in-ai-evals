@@ -20,10 +20,11 @@ const words = (s) => s.trim().split(/\s+/).filter(Boolean);
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 // Word-like tokens strip punctuation and segment languages written without spaces (e.g. Japanese, Chinese).
 const tokens = (s) => [...segmenter.segment(s)].filter((x) => x.isWordLike).map((x) => x.segment);
-const norm = (s) => String(s).replace(/\p{Zs}/gu, ' ').trim().toLowerCase();
+const norm = (s) => String(s).normalize('NFKC').replace(/\p{Zs}/gu, ' ').trim().toLowerCase();
 
 // Validates the JSON Schema subset used by data/prompts.jsonl.
 export function matchesSchema(v, s) {
+  if (s.allOf && !s.allOf.every((b) => matchesSchema(v, b))) return false;
   if (s.anyOf) return s.anyOf.some((b) => matchesSchema(v, b));
   if (s.enum && !s.enum.includes(v)) return false;
   const type = Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
@@ -32,7 +33,8 @@ export function matchesSchema(v, s) {
   if (type === 'number') return v >= (s.minimum ?? -Infinity);
   if (type === 'array') {
     return v.length >= (s.minItems ?? 0) && v.length <= (s.maxItems ?? Infinity) &&
-      (!s.items || v.every((x) => matchesSchema(x, s.items)));
+      (!s.items || v.every((x) => matchesSchema(x, s.items))) &&
+      (!s.contains || v.some((x) => matchesSchema(x, s.contains)));
   }
   if (type !== 'object') return true;
   const props = s.properties ?? {};
@@ -51,14 +53,14 @@ export function matchesFields(actual, expected) {
 }
 
 // Returns {name: passed} for the case's response constraint and checks.
-// Checks see the full reply: any assistant prefix plus the generated text.
+// Constraints (schema, regex) test the generated reply; checks see any assistant prefix plus the reply.
+const parseJson = (s) => { try { return JSON.parse(s); } catch {} };
 export function runChecks(c, out) {
   const last = c.messages?.at(-1);
   const text = (last?.prefix ? last.content : '') + out;
-  let parsed;
-  try { parsed = JSON.parse(text); } catch {}
+  const parsedOut = parseJson(out), parsed = last?.prefix ? parseJson(text) : parsedOut;
   const r = {};
-  if (c.schema) r.schema = parsed !== undefined && matchesSchema(parsed, c.schema);
+  if (c.schema) r.schema = parsedOut !== undefined && matchesSchema(parsedOut, c.schema);
   if (c.regex) r.regex = new RegExp(c.regex, 'u').test(out.trim());
   const k = c.checks ?? {};
   if (k.json) r.json = parsed !== undefined && matchesSchema(parsed, k.json);

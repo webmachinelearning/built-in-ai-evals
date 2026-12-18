@@ -120,14 +120,15 @@ export function verdict(task, reply) {
   return { ...task, prompt: undefined, winner, reason: reply.reason };
 }
 
-const failedChecks = ({ r, c }) => r.error ? [r.error]
-  : [...(r.truncated ? ['truncated'] : []), ...Object.entries(runChecks(c, r.output)).filter(([, ok]) => !ok).map(([k]) => k)];
+const failedChecks = ({ r, c }) => r.error || r.output === null ? [r.error || 'error']
+  : [...(r.truncated ? ['truncated'] : isLoop(r.output) ? ['loop'] : []),
+    ...Object.entries(runChecks(c, r.output)).filter(([, ok]) => !ok).map(([k]) => k)];
 const passes = (x) => !x.r.unsupported && !failedChecks(x).length;
 const snippet = (s) => String(s ?? '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim().slice(0, 120);
 // Variety across modes is only a goal for open-ended cases; other categories should stay stable.
 const OPEN_ENDED = ['writing', 'creative'];
 const COLUMNS = { Responses: 'responses', Errors: 'errors', Unsupported: 'unsupported', 'Checks pass': 'pass', Loops: 'loops',
-  'Variety n': 'varietyN', Unique: 'unique', 'Distinct-2': 'distinct2', Jaccard: 'jaccard', 'Median TTFT ms': 'ttft' };
+  'Variety n': 'varietyN', Unique: 'unique', 'Distinct-2': 'distinct2', 'Jaccard distance': 'jaccard', 'Median TTFT ms': 'ttft' };
 
 // Gives each run a unique label (model name, then file name, then a #N suffix).
 export function labelRuns(files, bundles) {
@@ -141,7 +142,7 @@ export function labelRuns(files, bundles) {
   });
 }
 
-// Check pass rates count errors as failures, and leave out unsupported responses.
+// Check pass rates count errors and loops as failures, and leave out unsupported responses.
 function stats(items, scores, rubrics, openOnly = false) {
   const ran = items.filter(({ r }) => !r.unsupported);
   const ok = ran.filter(({ r }) => r.output !== null);
@@ -175,7 +176,8 @@ export function report(runs, verdicts = [], judgeName = null) {
   });
   const browser = ({ env }) => env.browsers?.filter((b) => !/Not.A.Brand|Chromium/.test(b.brand))
     .map((b) => `${b.brand} ${b.version}`)[0] ?? env.userAgent;
-  const breakdown = (title, head, keyOf, cols, openOnly = false) => out.push('', `## ${title}`, '', table(['Run', head, ...cols, ...rubrics],
+  const breakdown = (title, head, keyOf, cols, openOnly = false, note = null) => out.push('', `## ${title}`,
+    ...(note ? ['', note] : []), '', table(['Run', head, ...cols, ...rubrics],
     runs.flatMap(({ label }, i) => Object.entries(Object.groupBy(items[i], keyOf)).map(([k, g]) => {
       const s = stats(g, scores, rubrics, openOnly);
       return [label, k, ...cols.map((col) => s[COLUMNS[col]]), ...s.rubrics];
@@ -190,7 +192,8 @@ export function report(runs, verdicts = [], judgeName = null) {
     }))];
   breakdown('By category', 'Category', ({ c }) => c.category, ['Unsupported', 'Checks pass', 'Unique', 'Loops']);
   breakdown('By sampling mode', 'Mode', ({ r }) => r.samplingMode,
-    ['Checks pass', 'Variety n', 'Unique', 'Distinct-2', 'Jaccard', 'Loops', 'Median TTFT ms'], true);
+    ['Checks pass', 'Variety n', 'Unique', 'Distinct-2', 'Jaccard distance', 'Loops', 'Median TTFT ms'], true,
+    'Checks pass, loops, and median TTFT cover all categories; variety columns cover writing and creative cases only.');
   // Per-case pass rates show which cases are portable across runs, and which depend on one model.
   const cases = [...new Map(runs.flatMap(({ bundle }) => bundle.cases.map((c) => [c.id, c]))).values()];
   const cell = (i, id) => {
@@ -198,8 +201,12 @@ export function report(runs, verdicts = [], judgeName = null) {
     const ran = g.filter(({ r }) => !r.unsupported);
     return !g.length ? '-' : !ran.length ? 'unsupported' : pct(ran.filter(passes).length / ran.length);
   };
+  const allPass = (i, id) => {
+    const ran = items[i].filter(({ r }) => r.caseId === id && !r.unsupported);
+    return ran.length > 0 && ran.every(passes);
+  };
   const rows = cases.map((c) => [c.id, c.category, ...runs.map((_, i) => cell(i, c.id))]);
-  const portable = rows.filter((row) => row.slice(2).every((v) => v === '100%')).length;
+  const portable = cases.filter((c) => runs.every((_, i) => allPass(i, c.id))).length;
   out.push('', '## Cases', '', `${portable} of ${cases.length} cases pass every check in every response of every run.`, '',
     table(['Case', 'Category', ...runs.map(({ label }) => label)], rows));
   const failRows = runs.flatMap(({ label }, i) => Object.entries(Object.groupBy(items[i].filter((x) => !x.r.unsupported),
@@ -267,7 +274,7 @@ async function main() {
     });
   });
   await writeFile(o.out, md);
-  await writeFile(o.out.replace(/\.md$/, '') + '.json', `${JSON.stringify({ format: 'prompt-api-evals/report@0.1',
+  await writeFile(o.out.replace(/\.md$/, '') + '.json', `${JSON.stringify({ format: 'built-in-ai-evals/report@0.1',
     bundles: files, judge: judgeName ?? null, failures, verdicts }, null, 1)}\n`);
   console.log(`${md}\nWrote ${o.out} (${verdicts.filter((v) => v.error).length} judge errors).`);
 }

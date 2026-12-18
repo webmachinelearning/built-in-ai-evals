@@ -30,9 +30,8 @@ export function toPrompt(c) {
   return { initialPrompts: c.messages.slice(0, last), input: c.messages.slice(last) };
 }
 
-export async function run({ LanguageModel, cases, modes, reps, signal, onResponse = () => {} }) {
+export async function run({ LanguageModel, cases, modes, reps, signal, availability = {}, onResponse = () => {} }) {
   const responses = [];
-  const availability = {};
   for (const samplingMode of modes) {
     availability[samplingMode] = await LanguageModel.availability({ samplingMode }).catch((e) => `${e.name}: ${e.message}`);
     for (const c of cases) {
@@ -58,7 +57,7 @@ export async function run({ LanguageModel, cases, modes, reps, signal, onRespons
             t = performance.now();
             r.output = '';
             for await (const chunk of session.promptStreaming(input, { responseConstraint, signal })) {
-              r.ttftMs ??= Math.round(performance.now() - t);
+              if (chunk) r.ttftMs ??= Math.round(performance.now() - t);
               r.output += chunk;
               if (r.output.length > MAX_CHARS) {
                 r.truncated = true;

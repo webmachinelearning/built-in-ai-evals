@@ -48,8 +48,16 @@ test('runChecks validates constraints, fields, and prefixed replies', () => {
   assert.equal(matchesFields({ city: 'Accra', items: [{ q: 1 }, { q: 2 }] }, { city: 'accra', items: [{ q: 2 }] }), true);
   assert.equal(matchesFields({ name: null }, { name: null }), true);
   const prefixed = { messages: [{ role: 'user', content: 'u' }, { role: 'assistant', content: '["a", ', prefix: true }],
-    checks: { json: { type: 'array', minItems: 3, maxItems: 3 } } };
-  assert.deepEqual(runChecks(prefixed, '"b", "c"]'), { json: true });
+    schema: { type: 'array', minItems: 3, maxItems: 3 }, checks: { json: { type: 'array', minItems: 3, maxItems: 3 } } };
+  assert.deepEqual(runChecks(prefixed, '"b", "c"]'), { schema: false, json: true });
+  assert.equal(runChecks({ ...prefixed, schema: { type: 'string' } }, '"b"').schema, true);
+  assert.equal(runChecks({ checks: { includes: ['10時', 'café'] } }, '１０時にcafe\u0301').includes, true);
+  const order = cases.find((x) => x.id === 'json-03');
+  const orderOk = (items) => Object.values(runChecks(order, JSON.stringify({ pickupName: null, items }))).every(Boolean);
+  assert.equal(orderOk([{ name: 'OAT FLAT WHITES', quantity: 2 }, { name: 'CARDAMOM BUN', quantity: 1 }]), true);
+  assert.equal(orderOk([{ name: 'cardamom bun', quantity: 1 }, { name: 'oat flat white', quantity: 2 }]), true);
+  assert.equal(orderOk([{ name: 'oat flat white', quantity: 1 }, { name: 'cardamom bun', quantity: 2 }]), false);
+  assert.equal(runChecks(order, JSON.stringify({ pickupName: null, items: [{ name: 'flat white' }, { name: 'cardamom' }] })).json, false);
   const k = { regex: '^(yes|no)$', checks: { equals: 'yes', bullets: 2, lines: 1, noPreamble: true, maxLength: 3 } };
   assert.deepEqual(runChecks(k, 'yes'), { regex: true, equals: true, bullets: false, lines: true, noPreamble: true, maxLength: true });
   assert.equal(runChecks(k, 'Sure, yes').noPreamble, false);
@@ -94,8 +102,9 @@ test('run() records unsupported languages apart from errors, and stops runaway o
     async *promptStreaming(input, { responseConstraint }) {
       if (input === 'fail') throw new DOMException('broken', 'UnknownError');
       seen.push(responseConstraint);
+      if (input === 'empty') { yield ''; return; }
       if (input === 'loop') for (;;) yield 'no ';
-      yield 'ye'; yield 's';
+      yield ''; yield 'ye'; yield 's';
     }
     destroy() {}
   }
@@ -103,12 +112,23 @@ test('run() records unsupported languages apart from errors, and stops runaway o
   const { responses } = await run({ LanguageModel: FakeModel, modes: ['most-predictable'], reps: 1,
     cases: [{ ...base, id: 'en', prompt: 'Yes?' }, { ...base, id: 'ja', prompt: 'はい?', languages: ['ja'] },
       { ...base, id: 'fr', prompt: 'Oui?', languages: ['fr'] }, { ...base, id: 'x', prompt: 'fail' },
-      { ...base, id: 'loop', prompt: 'loop' }] });
+      { ...base, id: 'loop', prompt: 'loop' }, { ...base, id: 'empty', prompt: 'empty' }] });
   assert.deepEqual(responses.map((r) => [r.output?.length > 3 ? 'long' : r.output, !!r.unsupported, r.error?.split(':')[0] ?? null, !!r.truncated]),
     [['yes', false, null, false], [null, true, 'availability() is "unavailable" for these options', false],
-      [null, false, 'InvalidStateError', false], [null, false, 'UnknownError', false], ['long', false, null, true]]);
+      [null, false, 'InvalidStateError', false], [null, false, 'UnknownError', false], ['long', false, null, true], ['', false, null, false]]);
   assert.equal(responses[0].resolvedMode, 'most-predictable');
+  assert.equal(typeof responses[0].ttftMs, 'number');
+  assert.equal(responses[5].ttftMs, undefined);
   assert.ok(seen[0] instanceof RegExp);
+  const ac = new AbortController();
+  const partialAvail = {};
+  class StopModel extends FakeModel {
+    static async create(o) { return new StopModel(o.samplingMode); }
+    async *promptStreaming() { ac.abort(); throw new DOMException('aborted', 'AbortError'); }
+  }
+  await assert.rejects(run({ LanguageModel: StopModel, modes: ['balanced'], reps: 1, cases: [{ ...base, id: 'en', prompt: 'Hi' }],
+    signal: ac.signal, availability: partialAvail }));
+  assert.equal(partialAvail.balanced, 'available');
 });
 
 test('report, judge tasks, and verdicts', async () => {
@@ -134,6 +154,18 @@ test('report, judge tasks, and verdicts', async () => {
   assert.deepEqual(labelRuns(['a/gemma.json', 'b/gemma.json'], [{ model: 'Gemma' }, { model: 'Gemma' }]).map((x) => x.label),
     ['gemma #1', 'gemma #2']);
   assert.match(formatPrompt({ messages: [{ role: 'assistant', content: 'x', prefix: true }], regex: '^a$' }), /prefix.*\n.*regex/);
+  assert.match(md, /\| Jaccard distance \|/);
+  assert.match(md, /writing and creative cases only/);
+  const loopMd = report([{ label: 'L', bundle: { env, cases: [{ id: 'w', category: 'writing', prompt: 'p', checks: { maxWords: 50 } }],
+    responses: [{ caseId: 'w', samplingMode: 'balanced', rep: 1, output: 'hello world '.repeat(4), ttftMs: 5 }] } }]);
+  assert.match(loopMd, /\| L \| [^|]+ \| supported \| 1 \| 0 \| 0 \| 0% \| 100% \|/);
+  assert.match(loopMd, /## Failures[^]*\| L \| w \| 1\/1 \| loop \|/);
+  const roundingCase = { id: 'r', category: 'deterministic', prompt: 'p', checks: { equals: 'ok' } };
+  const roundingBundle = (bad) => [{ label: 'R', bundle: { env, cases: [roundingCase],
+    responses: Array.from({ length: 200 }, (_, i) => ({ caseId: 'r', samplingMode: 'balanced', rep: i + 1,
+      output: i < bad ? 'no' : 'ok', ttftMs: 1 })) } }];
+  assert.match(report(roundingBundle(1)), /0 of 1 cases pass[^]*## Failures[^]*1\/200/);
+  assert.match(report(roundingBundle(0)), /1 of 1 cases pass/);
   const fetchFn = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"score": 5}' }] } }] }) });
   assert.equal(await callJudge('gemini:test', 'prompt', undefined, fetchFn), '{"score": 5}');
 });
