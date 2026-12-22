@@ -17,11 +17,11 @@ Results show which tasks work across implementations and where implementations d
    Use `schema` or `regex` for JSON and simple single-word labels, assistant prefixes for plain-text formatting, and `checks` for facts and explicit instructions.
    For reusable instructions over variable or untrusted input, consider placing the instruction in a `system` message (sent via `initialPrompts`); open-ended formatting constraints can still need reinforcement in the `user` turn.
    Checks verify only what the prompt asks for, so a correct answer in any wording passes; leave style to rubrics.
-   For JSON, prefer `fields` (expected values) over substring checks.
+   For JSON, prefer `fields` (expected values) or `json` (schema checks) over substring checks.
 4. **Inclusive and international.**
    Vary languages, scripts (including right-to-left), names, places, currencies, and date formats; avoid US-centric defaults and stereotypes.
    Set `languages`, and have a fluent speaker write or review non-English cases.
-   Languages an implementation doesn't support are recorded as unsupported, not as failures; as of December 2026, Chrome supports `en`, `es`, `ja`, `de`, and `fr`.
+   Languages an implementation doesn't support are recorded as unsupported, not as failures; for example, as of December 2026, Chrome supports `en`, `es`, `ja`, `de`, and `fr`.
    Word limits assume spaces between words; use `maxLength` (characters) for languages like Japanese, Chinese, or Thai.
 5. **Light on users' devices.**
    Keep inputs short, and ask for short outputs, so runs are practical on low-end devices and batteries.

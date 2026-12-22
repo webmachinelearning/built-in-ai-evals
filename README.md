@@ -2,13 +2,13 @@
 
 Open data and tools for evaluating built-in AI API implementations, starting with the [Prompt API](https://github.com/webmachinelearning/prompt-api).
 
-Reviews of the API raised open questions about interoperability across models: from the [W3C TAG](https://github.com/w3ctag/design-reviews/issues/1093) and in [Mozilla](https://github.com/mozilla/standards-positions/issues/1213) and [WebKit](https://github.com/WebKit/standards-positions/issues/495) standards positions.
+Reviews of the API — from the [W3C TAG](https://github.com/w3ctag/design-reviews/issues/1093) and in [Mozilla](https://github.com/mozilla/standards-positions/issues/1213) and [WebKit](https://github.com/WebKit/standards-positions/issues/495) standards positions — raised open questions about interoperability across models.
 This project gathers shared, reproducible evidence on two of them first:
 
-- How do `samplingMode` presets behave across implementations and models?
-  For example: correctness, output variety, and repetition loops from `most-predictable` to `most-creative`.
 - Do prompts keep working across models and model updates?
   For example: which cases stay interchangeable, and which depend on one model's behavior?
+- How do `samplingMode` presets behave across implementations and models?
+  For example: correctness, output variety, and repetition loops from `most-predictable` to `most-creative`.
 
 ## What this is, and isn't
 
@@ -17,7 +17,7 @@ This project gathers shared, reproducible evidence on two of them first:
 - **Neutral.**
   There is no default browser, model, or judge, and anyone can contribute; contributors disclose their affiliations.
 - **Respectful of users.**
-  The runner keeps results on the device unless someone downloads them, and only runs when started.
+  Runs start only when requested, and results stay in your browser unless you save and share them.
   Cases are short, to limit battery and compute use.
 - **Small.**
   It is easy to review, run, and extend; see the [roadmap](ROADMAP.md).
@@ -26,7 +26,7 @@ Its approach draws on the W3C [Design Principles](https://www.w3.org/TR/design-p
 
 ## How it works
 
-1. **Run** [`index.html`](index.html) in a browser to run [`data/prompts.jsonl`](data/prompts.jsonl), and download a response bundle (inputs, outputs, and environment).
+1. **Gather** responses in a browser with [`index.html`](index.html) on [`data/prompts.jsonl`](data/prompts.jsonl), and save a response bundle (inputs, outputs, and environment).
 2. **Evaluate** bundles with [`eval.mjs`](eval.mjs), which writes a Markdown report: deterministic checks, plus optional LLM-judge scores using [`rubrics/`](rubrics).
 3. **Contribute** cases, bundles, reports, and rubrics; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -36,7 +36,7 @@ Its approach draws on the W3C [Design Principles](https://www.w3.org/TR/design-p
 | [`runner.js`](runner.js) | Runs cases × sampling modes × repetitions via `LanguageModel` |
 | [`metrics.js`](metrics.js) | Deterministic checks, loop detection, and variety metrics |
 | [`eval.mjs`](eval.mjs) | CLI that writes a report from one or more bundles, with optional LLM judges |
-| [`data/`](data) | Test cases (inputs only) and [guidelines for writing them](data/README.md) |
+| [`data/`](data) | Starter cases (inputs and checks, no golden outputs) and [guidelines for writing them](data/README.md) |
 | [`rubrics/`](rubrics) | LLM-judge prompts |
 | [`results/`](results) | Contributed bundles and reports |
 
@@ -46,23 +46,24 @@ Its approach draws on the W3C [Design Principles](https://www.w3.org/TR/design-p
    To run locally instead, serve this directory (for example, with `python3 -m http.server`) and open http://localhost:8000.
 2. Enter the **Model** (for example, "Gemini Nano v3" or "Aion Instruct") and **Notes** (browser channel, flags, device class).
    Pages can't detect the model, so this label is what makes bundles comparable.
-3. Choose categories, sampling modes, and repetitions, then click **Run**.
-   The defaults send 441 short prompts (21 cases × 7 modes × 3 repetitions), or 63 (`balanced` only) in browsers that don't expose `samplingMode`; the first run may download a model.
-   For `samplingMode` calibration runs, consider 5 or more repetitions of the `writing` and `creative` categories to reduce pairwise noise between adjacent presets.
-4. Click **Download bundle** when done (or after **Stop**) to save `YYYY-MM-DD-<model>.json`.
+3. Choose categories and repetitions, and optionally expand **Sampling modes** to compare presets, then click **Run**.
+   By default, the runner sends 63 short prompts (21 cases × `balanced` × 3 repetitions); selecting all 7 `samplingMode` presets sends 441.
+   The first run may download a model.
+   For `samplingMode` calibration runs, consider 5 or more repetitions of `writing` and `creative` to reduce pairwise noise between adjacent presets.
+4. Click **Save bundle** when done (or after **Stop**) to export `YYYY-MM-DD-<model>.json`.
 
 Browser setup, as of December 2026:
 
 - **Chrome:** in Canary, Dev, and Beta, turn on on-device AI at `chrome://settings/ai`.
   `samplingMode` needs `chrome://flags/#prompt-api-sampling-mode` (or its origin trial).
-- **Edge:** enable the **Prompt API** flag at `edge://flags`; see Microsoft's hardware requirements.
+- **Edge:** enable `edge://flags/#edge-prompt-api` (and `edge://flags/#edge-prompt-api-sampling-mode` for `samplingMode`); see Microsoft's hardware requirements.
 - If a flag selects a different model, put it in **Notes**.
 
 Tips:
 
 - Cases use English, Spanish, Japanese, German, and French.
   Languages or options an implementation doesn't support are recorded as **unsupported**, apart from errors.
-- Browsers without `samplingMode` ignore the option, so every mode runs with the default; the runner warns, and bundles record `env.samplingModeSupported` and each response's `resolvedMode`.
+- Browsers without `samplingMode` ignore the option, so selecting extra modes still runs the default; the runner notes this, and bundles record `env.samplingModeSupported` and each response's `resolvedMode`.
 - **Cases** accepts a custom `.jsonl` file, to try new cases before contributing them.
 - To test a polyfill or another backend, serve a local copy and load it with a `<script type="module">` before the runner's script in `index.html`.
 - To automate runs (for example, with WebDriver or crossbench), fill in the fields, click **Run**, and read `window.bundle` once the status ends in "done".
@@ -75,6 +76,7 @@ Requires Node.js 22 or later; there is nothing to install.
 ```sh
 # Deterministic checks only, for one or more bundles; no network access.
 node eval.mjs results/a.json results/b.json --out results/report.md
+node eval.mjs results/a.json results/b.json --modes balanced --out results/report.md  # Compare a subset of modes.
 
 # Add LLM-judge scores from any provider; with two bundles, also blinded A/B comparisons.
 ANTHROPIC_API_KEY=... node eval.mjs results/a.json results/b.json --judge anthropic:<model>
@@ -87,7 +89,7 @@ node eval.mjs results/a.json results/b.json --judge-prompts tasks.jsonl
 node eval.mjs results/a.json results/b.json --judge-replies replies.jsonl --judge <judge name>
 ```
 
-The report (`report.md`, plus `report.json` with every judge verdict) has these sections:
+The report (`report.md`, plus `report.json` with failures and any judge verdicts) has these sections:
 
 | Section | Shows |
 | --- | --- |
@@ -109,7 +111,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add bundles, reports, cases, or rubric
 
 ## Bundle format
 
-A bundle is one JSON file with `model`, `notes`, `env` (browser versions and coarse device info), `cases` (the inputs used), `availability` (per mode), and `responses` (`caseId`, `samplingMode`, `rep`, `output`, `error`, `unsupported`, `ttftMs`, `totalMs`, `resolvedMode`).
+A bundle is a versioned JSON file (`format: "built-in-ai-evals/bundle@0.1"`) with `model`, `notes`, `env` (browser versions and coarse device info), `cases` (the case definitions used), `availability` (per mode), and `responses` (`caseId`, `samplingMode`, `rep`, `output`, `error`, `unsupported`, `truncated`, `createMs`, `ttftMs`, `totalMs`, `resolvedMode`, `contextUsage`).
 The case format is in [data/README.md](data/README.md#format).
 
 ## License

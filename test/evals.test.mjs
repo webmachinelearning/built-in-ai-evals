@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { callJudge, formatPrompt, judgeTasks, labelRuns, report, verdict } from '../eval.mjs';
+import { callJudge, filterModes, formatPrompt, judgeTasks, labelRuns, report, verdict } from '../eval.mjs';
 import { diversity, isLoop, matchesFields, matchesSchema, runChecks } from '../metrics.js';
 import { run, toPrompt } from '../runner.js';
 
@@ -30,10 +30,10 @@ test('data/prompts.jsonl cases follow data/README.md', () => {
   for (const c of cases) {
     assert.ok(c.category && c.purpose && (c.prompt || c.messages) && Object.keys(c.checks ?? {}).length, c.id);
     assert.deepEqual(Object.keys(c.checks).filter((k) => !checkNames.includes(k)), [], c.id);
-    assert.ok((c.languages ?? ['en']).every((l) => ['en', 'es', 'ja', 'de', 'fr'].includes(l)), c.id);
+    assert.ok((c.languages ?? ['en']).every((l) => /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(l)), c.id);
     if (c.regex) new RegExp(c.regex, 'u');
     if (c.messages) assert.notEqual(toPrompt(c).input[0].role, 'system', c.id);
-    if (c.checks.maxWords) assert.ok(!(c.languages ?? []).some((l) => ['ja', 'zh', 'th'].includes(l)), c.id);
+    if (c.checks.maxWords) assert.ok(!(c.languages ?? []).some((l) => ['ja', 'zh', 'th'].includes(l.split('-')[0])), c.id);
   }
 });
 
@@ -152,8 +152,9 @@ test('report, judge tasks, and verdicts', async () => {
   assert.match(md, /0 of 1 cases pass[^]*\| x \| creative \| 100% \| 0% \|/);
   assert.match(md, /## Failures[^]*\| B \| x \| 1\/1 \| maxWords \| red red red red red \|/);
   assert.match(md, /\| creative \| balanced \| 1 \| 0 \| 0 \|/);
-  assert.deepEqual(labelRuns(['a/gemma.json', 'b/gemma.json'], [{ model: 'Gemma' }, { model: 'Gemma' }]).map((x) => x.label),
+  assert.deepEqual(labelRuns(['a/gemma.json', 'b/gemma.json'], [{ model: 'Gemma' }, { model: 'Gemma ' }]).map((x) => x.label),
     ['gemma #1', 'gemma #2']);
+  assert.deepEqual(labelRuns(['a.json'], [{ model: ' Aion Instruct ' }]).map((x) => x.label), ['Aion Instruct']);
   assert.match(formatPrompt({ messages: [{ role: 'assistant', content: 'x', prefix: true }], regex: '^a$' }), /prefix.*\n.*regex/);
   assert.match(md, /\| Jaccard distance \|/);
   assert.match(md, /writing and creative cases only/);
@@ -169,4 +170,13 @@ test('report, judge tasks, and verdicts', async () => {
   assert.match(report(roundingBundle(0)), /1 of 1 cases pass/);
   const fetchFn = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"score": 5}' }] } }] }) });
   assert.equal(await callJudge('gemini:test', 'prompt', undefined, fetchFn), '{"score": 5}');
+  // Single-response task IDs depend on bundle content, not run label or mode filtering; unknown rubrics are skipped.
+  const bMulti = { env, cases: [{ ...c, rubrics: ['quality', '../escape'] }],
+    responses: [r(1, 'red'), { ...r(1, 'blue'), samplingMode: 'creative' }] };
+  const tFull = judgeTasks([{ label: 'Run1', bundle: bMulti }], { quality: '{{response}}' });
+  const tFilt = judgeTasks(filterModes([{ label: 'Renamed', bundle: bMulti }], ['balanced']), { quality: '{{response}}' });
+  assert.equal(tFull.length, 2);
+  assert.equal(tFilt.length, 1);
+  assert.equal(tFilt[0].id, tFull[0].id);
+  assert.match(report(filterModes(runs, ['balanced']), [], null, ['balanced']), /2 bundle\(s\); modes: balanced\./);
 });

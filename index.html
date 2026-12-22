@@ -20,7 +20,7 @@
 <title>Built-in AI Evals: Prompt API runner</title>
 <style>
   body { font: 14px system-ui, sans-serif; max-width: 72rem; margin: 1rem auto; padding: 0 1rem; }
-  fieldset { margin: .5rem 0; } label { margin-right: 1rem; white-space: nowrap; }
+  fieldset, details { margin: .5rem 0; } summary { cursor: pointer; } label { margin-right: 1rem; white-space: nowrap; }
   input[type=text] { width: 20rem; } input[type=number] { width: 4rem; }
   table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
   td, th { border-bottom: 1px solid #ddd; padding: 4px; text-align: left; vertical-align: top; }
@@ -28,7 +28,7 @@
 </style>
 <h1>Prompt API runner</h1>
 <p id="env"></p>
-<p>Runs prompts on this device's model; results stay in this page unless you download them.
+<p>Runs prompts on this device's model; results stay in this page unless you save them.
   Runs use battery and compute, and the browser may first download a model.</p>
 <fieldset><legend>About this run (saved in the bundle with browser versions and coarse device info)</legend>
   <label>Model <input id="model" type="text" placeholder="e.g. Gemini Nano v3, Aion Instruct"></label>
@@ -36,12 +36,15 @@
 </fieldset>
 <fieldset><legend>Cases <input id="file" type="file" accept=".jsonl" aria-label="Load cases from a JSONL file"></legend>
   <span id="categories"></span>
-</fieldset>
-<fieldset><legend>Sampling modes</legend><span id="modes"></span>
   <label>Repetitions <input id="reps" type="number" min="1" value="3"></label>
 </fieldset>
+<details><summary>Sampling modes (opt-in; default: <code>balanced</code>)</summary>
+  <fieldset><span id="modes"></span>
+    <button id="allModes" type="button">Select all</button>
+  </fieldset>
+</details>
 <button id="start">Run</button> <button id="stop" disabled>Stop</button>
-<button id="save" disabled>Download bundle</button> <span id="status" role="status"></span>
+<button id="save" disabled>Save bundle</button> <span id="status" role="status"></span>
 <table><caption>Responses</caption>
   <thead><tr><th>Case</th><th>Mode</th><th>#</th><th>TTFT / total ms</th><th>Checks</th><th>Output</th></tr></thead>
   <tbody id="rows"></tbody></table>
@@ -97,7 +100,7 @@ $('start').onclick = async () => {
   const chosen = cases.filter((c) => selected('category').includes(c.category));
   const modes = selected('mode'), reps = Number($('reps').value);
   controller = new AbortController();
-  bundle = { format: 'built-in-ai-evals/bundle@0.1', model: $('model').value, notes: $('notes').value,
+  bundle = { format: 'built-in-ai-evals/bundle@0.1', model: $('model').value.trim(), notes: $('notes').value.trim(),
     startedAt: new Date().toISOString(), env: await describeEnv(), availability: {}, cases: chosen, responses: [] };
   globalThis.bundle = bundle; // For automation, such as WebDriver or crossbench.
   $('rows').replaceChildren();
@@ -127,9 +130,19 @@ $('save').onclick = () => {
 };
 $('file').onchange = async (e) => loadCases(parseJsonl(await e.target.files[0].text()));
 
-checkboxes($('modes'), 'mode', SAMPLING_MODES, (m) => hasSamplingMode() || m === 'balanced');
+const syncModesBtn = () => {
+  $('allModes').textContent = selected('mode').length < SAMPLING_MODES.length ? 'Select all' : 'Balanced only';
+};
+$('modes').onchange = syncModesBtn;
+$('allModes').onclick = () => {
+  const all = selected('mode').length < SAMPLING_MODES.length;
+  checkboxes($('modes'), 'mode', SAMPLING_MODES, (m) => all || m === 'balanced');
+  syncModesBtn();
+};
+
+checkboxes($('modes'), 'mode', SAMPLING_MODES, (m) => m === 'balanced');
 $('env').textContent = !globalThis.LanguageModel ? 'LanguageModel not detected; see the README for supported browsers.'
   : hasSamplingMode() ? 'LanguageModel and samplingMode detected.'
-    : 'LanguageModel detected, but not samplingMode: every mode will use the default.';
+    : 'LanguageModel detected (samplingMode not supported; extra modes use the default).';
 loadCases(parseJsonl(await (await fetch('data/prompts.jsonl')).text()));
 </script>

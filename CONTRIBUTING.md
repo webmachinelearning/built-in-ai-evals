@@ -8,7 +8,7 @@ In each pull request, disclose any affiliation with a browser or model vendor.
 ## Response bundles and reports
 
 1. Run the runner as described in the [README](README.md#1-gather-responses), with an accurate **Model** and **Notes**.
-2. Add the downloaded file unmodified as `results/YYYY-MM-DD-<model>.json`.
+2. Add the saved bundle unmodified as `results/YYYY-MM-DD-<model>.json` (add a short suffix like `-macos` or `-all-modes`, or group a run under `results/YYYY-MM-DD-<label>/`, to avoid collisions).
 3. In the pull request, list the browser version, channel, flags, and device class.
 
 Only contribute results you are allowed to publish.

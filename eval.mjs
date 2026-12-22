@@ -79,31 +79,36 @@ export async function callJudge(spec, text, endpoint, fetchFn = fetch) {
   throw new Error(`Unknown judge provider "${provider}"; use anthropic, gemini, or openai.`);
 }
 
-// Opaque task IDs, so exported prompts don't reveal which model wrote a response.
-const taskId = (...parts) => createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 12);
+// Opaque task IDs keyed by bundle hash, so replies stay reusable across run labels.
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+const bundleId = (b) => sha256(JSON.stringify(b)).slice(0, 16);
+const taskId = (...parts) => sha256(parts.join('|')).slice(0, 12);
 
 // One judge task per response and rubric, plus blinded A/B tasks when there are two runs.
 export function judgeTasks(runs, rubrics) {
   const tasks = [];
-  for (const { label, bundle } of runs) {
+  const runId = (run) => run.sha256 ?? bundleId(run.bundle);
+  for (const run of runs) {
+    const { label, bundle } = run;
     const byId = new Map(bundle.cases.map((c) => [c.id, c]));
     for (const r of bundle.responses.filter((x) => x.output !== null)) {
       const c = byId.get(r.caseId);
-      for (const rubric of c.rubrics ?? RUBRICS[c.category] ?? ['quality']) {
-        tasks.push({ id: taskId(label, r.caseId, r.samplingMode, r.rep, rubric), run: label, caseId: r.caseId,
+      for (const rubric of (c.rubrics ?? RUBRICS[c.category] ?? ['quality']).filter((n) => n in rubrics)) {
+        tasks.push({ id: taskId(runId(run), r.caseId, r.samplingMode, r.rep, rubric), run: label, caseId: r.caseId,
           samplingMode: r.samplingMode, rep: r.rep, rubric, prompt: fill(rubrics[rubric], { prompt: formatPrompt(c), response: r.output }) });
       }
     }
   }
-  if (runs.length !== 2) return tasks;
+  if (runs.length !== 2 || !('pairwise' in rubrics)) return tasks;
   const [a, b] = runs.map(({ bundle }) => bundle);
+  const [aId, bId] = runs.map(runId);
   const key = (r) => `${r.caseId}|${r.samplingMode}|${r.rep}`;
   const bByKey = new Map(b.responses.filter((r) => r.output !== null).map((r) => [key(r), r]));
   const byId = new Map(a.cases.map((c) => [c.id, c]));
   a.responses.filter((r) => r.output !== null && bByKey.has(key(r))).forEach((r, i) => {
     const swap = i % 2 === 1; // Alternate positions to offset position bias.
     const [first, second] = swap ? [bByKey.get(key(r)).output, r.output] : [r.output, bByKey.get(key(r)).output];
-    tasks.push({ id: taskId('ab', key(r)), ab: true, swap, caseId: r.caseId, samplingMode: r.samplingMode, rep: r.rep,
+    tasks.push({ id: taskId('ab', aId, bId, key(r)), ab: true, swap, caseId: r.caseId, samplingMode: r.samplingMode, rep: r.rep,
       prompt: fill(rubrics.pairwise, { prompt: formatPrompt(byId.get(r.caseId)), a: first, b: second }) });
   });
   return tasks;
@@ -130,16 +135,25 @@ const OPEN_ENDED = ['writing', 'creative'];
 const COLUMNS = { Responses: 'responses', Errors: 'errors', Unsupported: 'unsupported', 'Checks pass': 'pass', Loops: 'loops',
   'Variety n': 'varietyN', Unique: 'unique', 'Distinct-2': 'distinct2', 'Jaccard distance': 'jaccard', 'Median TTFT ms': 'ttft' };
 
-// Gives each run a unique label (model name, then file name, then a #N suffix).
+// Gives each run a unique label (model name, then file name, then a #N suffix) plus provenance.
 export function labelRuns(files, bundles) {
-  const raw = bundles.map((b, i) => (b.model && bundles.filter((x) => x.model === b.model).length === 1
-    ? b.model : basename(files[i], '.json')));
+  const models = bundles.map((b) => b.model?.trim());
+  const raw = models.map((m, i) => (m && models.filter((x) => x === m).length === 1
+    ? m : basename(files[i], '.json')));
   const seen = new Map();
   return bundles.map((bundle, i) => {
     const n = (seen.get(raw[i]) ?? 0) + 1;
     seen.set(raw[i], n);
-    return { label: raw.filter((x) => x === raw[i]).length > 1 ? `${raw[i]} #${n}` : raw[i], bundle };
+    return { label: raw.filter((x) => x === raw[i]).length > 1 ? `${raw[i]} #${n}` : raw[i],
+      file: basename(files[i]), sha256: bundleId(bundle), bundle };
   });
+}
+
+// Filters runs to selected samplingModes while preserving each bundle's original hash.
+export function filterModes(runs, modes) {
+  const set = new Set(modes);
+  return runs.map((run) => ({ ...run, sha256: run.sha256 ?? bundleId(run.bundle),
+    bundle: { ...run.bundle, responses: run.bundle.responses.filter((r) => set.has(r.samplingMode)) } }));
 }
 
 // Check pass rates count errors and loops as failures, and leave out unsupported responses.
@@ -167,7 +181,7 @@ function stats(items, scores, rubrics, openOnly = false) {
   };
 }
 
-export function report(runs, verdicts = [], judgeName = null) {
+export function report(runs, verdicts = [], judgeName = null, modes = null) {
   const scores = verdicts.filter((v) => v.rubric);
   const rubrics = [...new Set(scores.map((s) => s.rubric))].sort();
   const items = runs.map(({ label, bundle }) => {
@@ -184,7 +198,7 @@ export function report(runs, verdicts = [], judgeName = null) {
     }))));
   const runCols = ['Responses', 'Errors', 'Unsupported', 'Checks pass', 'Loops', 'Median TTFT ms'];
   const out = [`# Prompt API evals report`, '',
-    `${runs.length} bundle(s)${judgeName ? `; judge: ${judgeName}` : ''}. Results describe these models, browsers, and devices only.`, '',
+    `${runs.length} bundle(s)${modes ? `; modes: ${[...modes].join(', ')}` : ''}${judgeName ? `; judge: ${judgeName}` : ''}. Results describe these models, browsers, and devices only.`, '',
     '## Runs', '', table(['Run', 'Browser', 'samplingMode', ...runCols, ...rubrics], runs.map(({ label, bundle }, i) => {
       const s = stats(items[i], scores, rubrics);
       return [label, browser(bundle), bundle.env.samplingModeSupported ? 'supported' : 'ignored',
@@ -228,21 +242,33 @@ export function report(runs, verdicts = [], judgeName = null) {
   return `${out.join('\n')}\n`;
 }
 
+async function loadRubrics(names) {
+  return Object.fromEntries((await Promise.all(names.map(async (n) => {
+    if (typeof n !== 'string' || !/^[\w-]+$/.test(n)) return console.error(`Skipping invalid rubric name "${n}".`);
+    try { return [n, await readFile(new URL(`rubrics/${n}.md`, import.meta.url), 'utf8')]; }
+    catch { return console.error(`Skipping missing rubric "${n}".`); }
+  }))).filter(Boolean));
+}
+
 async function main() {
   const { values: o, positionals: files } = parseArgs({ allowPositionals: true, options: {
-    judge: { type: 'string' }, endpoint: { type: 'string' }, limit: { type: 'string' }, out: { type: 'string', default: 'report.md' },
-    'judge-prompts': { type: 'string' }, 'judge-replies': { type: 'string' } } });
+    judge: { type: 'string' }, endpoint: { type: 'string' }, limit: { type: 'string' }, modes: { type: 'string' },
+    out: { type: 'string', default: 'report.md' }, 'judge-prompts': { type: 'string' }, 'judge-replies': { type: 'string' } } });
   if (!files.length) {
-    console.error('Usage: node eval.mjs <bundle.json>... [--judge provider:model | --judge-prompts f | --judge-replies f] [--out report.md]');
+    console.error('Usage: node eval.mjs <bundle.json>... [--modes balanced,...] [--judge provider:model | --judge-prompts f | --judge-replies f] [--out report.md]');
     process.exit(1);
   }
   const bundles = await Promise.all(files.map(async (f) => JSON.parse(await readFile(f, 'utf8'))));
-  const runs = labelRuns(files, bundles);
+  const modes = o.modes ? o.modes.split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const runs = modes ? filterModes(labelRuns(files, bundles), modes) : labelRuns(files, bundles);
   const verdicts = [];
+  let rubricHashes;
   if (o.judge || o['judge-prompts'] || o['judge-replies']) {
-    const names = ['quality', 'instructions', 'creativity', 'pairwise'];
-    const texts = await Promise.all(names.map((n) => readFile(new URL(`rubrics/${n}.md`, import.meta.url), 'utf8')));
-    const tasks = judgeTasks(runs, Object.fromEntries(names.map((n, i) => [n, texts[i]]))).slice(0, Number(o.limit ?? Infinity));
+    const names = [...new Set(['quality', 'instructions', 'creativity', 'pairwise',
+      ...bundles.flatMap((b) => b.cases.flatMap((c) => c.rubrics ?? []))])];
+    const rubrics = await loadRubrics(names);
+    rubricHashes = Object.fromEntries(Object.entries(rubrics).map(([k, v]) => [k, sha256(v).slice(0, 16)]));
+    const tasks = judgeTasks(runs, rubrics).slice(0, Number(o.limit ?? Infinity));
     if (o['judge-prompts']) {
       // Sorting by the opaque ID also mixes up which run each prompt came from.
       const lines = tasks.toSorted((x, y) => x.id.localeCompare(y.id)).map(({ id, prompt }) => JSON.stringify({ id, prompt }));
@@ -265,7 +291,7 @@ async function main() {
     }
   }
   const judgeName = o['judge-replies'] ? (o.judge ?? basename(o['judge-replies'])) : o.judge;
-  const md = report(runs, verdicts, judgeName);
+  const md = report(runs, verdicts, judgeName, modes);
   const failures = runs.flatMap(({ label, bundle }) => {
     const byId = new Map(bundle.cases.map((c) => [c.id, c]));
     return bundle.responses.filter((r) => !r.unsupported).flatMap((r) => {
@@ -275,7 +301,9 @@ async function main() {
   });
   await writeFile(o.out, md);
   await writeFile(o.out.replace(/\.md$/, '') + '.json', `${JSON.stringify({ format: 'built-in-ai-evals/report@0.1',
-    bundles: files, judge: judgeName ?? null, failures, verdicts }, null, 1)}\n`);
+    generatedAt: new Date().toISOString(), ...(modes && { modes }),
+    bundles: runs.map(({ label, file, sha256: hash }) => ({ label, file, sha256: hash })),
+    judge: judgeName ?? null, ...(verdicts.length && rubricHashes && { rubricHashes }), failures, verdicts }, null, 1)}\n`);
   console.log(`${md}\nWrote ${o.out} (${verdicts.filter((v) => v.error).length} judge errors).`);
 }
 
