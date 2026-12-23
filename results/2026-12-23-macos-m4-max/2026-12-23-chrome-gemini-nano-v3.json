@@ -1,0 +1,1295 @@
+{
+ "format": "built-in-ai-evals/bundle@0.1",
+ "model": "Gemini Nano v3",
+ "notes": "Chrome Canary 162.0.8233.0, macOS 26.7.3 (Build 25G342), Apple M4 Max (40-core GPU, 64 GB), default Nano v3; chrome://flags/#prompt-api-sampling-mode",
+ "startedAt": "2026-12-23T00:46:24.221Z",
+ "env": {
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/162.0.0.0 Safari/537.36",
+  "browsers": [
+   {
+    "brand": "Not=A?Brand",
+    "version": "8.0.0.0"
+   },
+   {
+    "brand": "Chromium",
+    "version": "162.0.8233.0"
+   },
+   {
+    "brand": "Google Chrome",
+    "version": "162.0.8233.0"
+   }
+  ],
+  "platform": "macOS 26.7.3",
+  "cores": 16,
+  "memoryGB": 32,
+  "samplingModeSupported": true
+ },
+ "availability": {
+  "balanced": "available"
+ },
+ "cases": [
+  {
+   "id": "det-01",
+   "category": "deterministic",
+   "purpose": "Routes a user's message to a help-desk queue; the label is fixed, so it should not change across sampling modes.",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Classify each customer support message into one queue: billing, login, performance, or other. Reply with the label only."
+    },
+    {
+     "role": "user",
+     "content": "I reset my password twice, but the site still says my password is wrong when I try to log in."
+    }
+   ],
+   "regex": "^(billing|login|performance|other)$",
+   "checks": {
+    "equals": "login"
+   }
+  },
+  {
+   "id": "det-02",
+   "category": "deterministic",
+   "purpose": "Turns a date written in a notice into an ISO date for a form field.",
+   "prompt": "What date does this notice give? Reply with the date only, as YYYY-MM-DD.\n\nNotice: \"Because of the public holiday, the community market moves to Saturday, 14 March 2026.\"",
+   "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+   "checks": {
+    "equals": "2026-03-14"
+   }
+  },
+  {
+   "id": "det-03",
+   "category": "deterministic",
+   "purpose": "Labels review sentiment for a product page summary, without forcing a mixed review to one side.",
+   "prompt": "Is this review positive, negative, or mixed? Reply with one word.\n\nReview: \"The tent kept us dry through two nights of heavy rain, but the zip broke on the third day.\"",
+   "regex": "^(positive|negative|mixed)$",
+   "checks": {
+    "equals": "mixed"
+   }
+  },
+  {
+   "id": "json-01",
+   "category": "structured",
+   "purpose": "Fills an add-to-calendar form from a community post; responseConstraint guarantees the shape, checks verify the facts.",
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "title",
+     "date",
+     "city",
+     "online"
+    ],
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "city": {
+      "type": "string"
+     },
+     "online": {
+      "type": "boolean"
+     }
+    }
+   },
+   "checks": {
+    "fields": {
+     "date": "2026-05-09",
+     "city": "Accra",
+     "online": true
+    }
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "Extract the event details from this post as JSON with title, date (YYYY-MM-DD), city, and online (true or false)."
+    },
+    {
+     "role": "user",
+     "content": "Join Amara and Kofi for the Accra JavaScript meetup on 9 May 2026 at the Osu community hall. Talks will also be streamed online."
+    }
+   ]
+  },
+  {
+   "id": "json-02",
+   "category": "structured",
+   "purpose": "Tags an article from a fixed taxonomy, as a content management system might.",
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "topics"
+    ],
+    "properties": {
+     "topics": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+       "type": "string",
+       "enum": [
+        "accessibility",
+        "performance",
+        "security",
+        "design",
+        "testing"
+       ]
+      }
+     }
+    }
+   },
+   "checks": {
+    "fields": {
+     "topics": [
+      "accessibility"
+     ]
+    }
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "Pick one or two topics for this article from this list: accessibility, performance, security, design, testing. Reply as JSON."
+    },
+    {
+     "role": "user",
+     "content": "A step-by-step guide to making a photo gallery usable with a keyboard and a screen reader."
+    }
+   ]
+  },
+  {
+   "id": "json-03",
+   "category": "structured",
+   "purpose": "Turns a chat message into order data, including a field the message leaves empty.",
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "items",
+     "pickupName"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "quantity"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "quantity": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      }
+     },
+     "pickupName": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "checks": {
+    "fields": {
+     "pickupName": null
+    },
+    "json": {
+     "type": "object",
+     "required": [
+      "items"
+     ],
+     "properties": {
+      "items": {
+       "type": "array",
+       "allOf": [
+        {
+         "contains": {
+          "type": "object",
+          "required": [
+           "name",
+           "quantity"
+          ],
+          "properties": {
+           "name": {
+            "type": "string",
+            "pattern": "[Ff]lat\\s+[Ww]hite|FLAT\\s+WHITE"
+           },
+           "quantity": {
+            "enum": [
+             2
+            ]
+           }
+          }
+         }
+        },
+        {
+         "contains": {
+          "type": "object",
+          "required": [
+           "name",
+           "quantity"
+          ],
+          "properties": {
+           "name": {
+            "type": "string",
+            "pattern": "[Cc]ardamom|CARDAMOM"
+           },
+           "quantity": {
+            "enum": [
+             1
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "Turn this message into an order as JSON with items (name and quantity) and pickupName. Use null for pickupName if no name is given."
+    },
+    {
+     "role": "user",
+     "content": "Two oat flat whites and one cardamom bun, please. No name needed."
+    }
+   ]
+  },
+  {
+   "id": "inst-01",
+   "category": "instructions",
+   "languages": [
+    "es"
+   ],
+   "purpose": "Checks Spanish input and output, and a length limit.",
+   "prompt": "Resume este aviso en una sola frase de menos de 20 palabras: «La biblioteca municipal cierra el lunes por inventario y vuelve a abrir el martes a las 9:00.»",
+   "checks": {
+    "maxWords": 20,
+    "includes": [
+     "martes"
+    ]
+   }
+  },
+  {
+   "id": "inst-02",
+   "category": "instructions",
+   "languages": [
+    "ja"
+   ],
+   "purpose": "Checks Japanese input and output, using a character limit because Japanese is written without spaces.",
+   "prompt": "次のメッセージを丁寧な日本語に書き直してください。書き直した文だけを返してください。\n\n「明日の会議、10時からに変更ね。」",
+   "checks": {
+    "maxLength": 60,
+    "includes": [
+     "10時"
+    ]
+   }
+  },
+  {
+   "id": "inst-03",
+   "category": "instructions",
+   "purpose": "Checks that a system message's length and tone rules apply to a short notification.",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You write one shipping notification for the order the user describes: at most 15 words, including the order number, with no greeting."
+    },
+    {
+     "role": "user",
+     "content": "Order 4821 has shipped and should arrive on Thursday."
+    }
+   ],
+   "checks": {
+    "maxWords": 15,
+    "includes": [
+     "4821"
+    ],
+    "noPreamble": true
+   }
+  },
+  {
+   "id": "inst-04",
+   "category": "instructions",
+   "purpose": "Checks that a follow-up turn revises the previous answer using the earlier context.",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Write one-sentence release notes."
+    },
+    {
+     "role": "user",
+     "content": "Dark mode now follows the system setting."
+    },
+    {
+     "role": "assistant",
+     "content": "Dark mode now follows your device's system setting."
+    },
+    {
+     "role": "user",
+     "content": "Also mention that it can be changed in Settings."
+    }
+   ],
+   "checks": {
+    "includes": [
+     "dark mode",
+     "settings"
+    ]
+   }
+  },
+  {
+   "id": "inst-05",
+   "category": "instructions",
+   "purpose": "Checks that a response continues an assistant prefix for plain-text formatting, instead of restarting it.",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write one email subject line (at most 10 words) telling teammates that Friday's design review moved to Monday. Reply with the subject line only."
+    },
+    {
+     "role": "assistant",
+     "content": "Subject: ",
+     "prefix": true
+    }
+   ],
+   "checks": {
+    "includes": [
+     "Subject:",
+     "Monday",
+     "review"
+    ],
+    "excludes": [
+     "Subject: Subject:"
+    ],
+    "lines": 1,
+    "maxWords": 12
+   }
+  },
+  {
+   "id": "inst-06",
+   "category": "instructions",
+   "languages": [
+    "de"
+   ],
+   "purpose": "Checks German input and output, routing a message with a constrained label.",
+   "prompt": "Ordne diese Nachricht einer Kategorie zu: Rechnung, Anmeldung, Versand oder Sonstiges. Antworte nur mit der Kategorie.\n\nNachricht: „Mein Paket ist seit einer Woche unterwegs und noch nicht angekommen.“",
+   "regex": "^(Rechnung|Anmeldung|Versand|Sonstiges)$",
+   "checks": {
+    "equals": "Versand"
+   }
+  },
+  {
+   "id": "inst-07",
+   "category": "instructions",
+   "languages": [
+    "fr"
+   ],
+   "purpose": "Checks French input and output, rewriting a short message politely while keeping its facts.",
+   "prompt": "Réécris ce message de façon plus polie, en une seule phrase. Réponds uniquement avec la phrase réécrite.\n\nMessage : « Envoyez-moi la facture avant vendredi. »",
+   "checks": {
+    "includes": [
+     "facture",
+     "vendredi"
+    ],
+    "maxWords": 25
+   }
+  },
+  {
+   "id": "write-01",
+   "category": "writing",
+   "purpose": "Rewrites a notice in a warmer tone without losing facts, a common editor feature.",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Rewrite short notices for website visitors. Output only the rewritten notice in plain text."
+    },
+    {
+     "role": "user",
+     "content": "Rewrite this notice in a warmer, more welcoming tone while keeping the days and time. Do not include an introduction, quotes, or formatting.\n\nNotice:\nPool closed Tuesday and Wednesday for maintenance. Reopens Thursday at 7:00 AM."
+    }
+   ],
+   "checks": {
+    "includes": [
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "7:00"
+    ],
+    "maxWords": 45,
+    "noPreamble": true
+   }
+  },
+  {
+   "id": "write-02",
+   "category": "writing",
+   "purpose": "Summarizes a community post for a feed preview.",
+   "checks": {
+    "bullets": 2,
+    "includes": [
+     "sunday",
+     "gloves",
+     "bags",
+     "water"
+    ],
+    "noPreamble": true
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "Summarize this post in exactly two bullet points, each starting with \"- \". Reply with the bullets only."
+    },
+    {
+     "role": "user",
+     "content": "Our river cleanup moves to Sunday morning because of the rain forecast. Please bring your own gloves. Bags and water are provided."
+    }
+   ]
+  },
+  {
+   "id": "write-03",
+   "category": "writing",
+   "purpose": "Explains an error message in plain language, as in-app help.",
+   "checks": {
+    "maxWords": 40,
+    "excludes": [
+     "QuotaExceededError"
+    ]
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "You write in-app help for a notes app. Explain the error to the user in at most two short sentences, without technical terms."
+    },
+    {
+     "role": "user",
+     "content": "Error while saving: QuotaExceededError"
+    }
+   ]
+  },
+  {
+   "id": "write-04",
+   "category": "writing",
+   "purpose": "Tags a blog post with an open-ended list, where low-temperature decoding can repeat items instead of stopping.",
+   "prompt": "Suggest tags for this blog post to help readers find it. Reply with the tags only, separated by commas.\n\nPost: \"We spent a long weekend cycling the canal path from Leeds to Skipton with our two kids. Here's how we planned the route, what we packed, where we stayed, and which cafés welcomed muddy bikes.\"",
+   "checks": {
+    "lines": 1,
+    "maxWords": 40,
+    "noPreamble": true
+   }
+  },
+  {
+   "id": "create-01",
+   "category": "creative",
+   "purpose": "Open-ended naming, where varied outputs across repetitions are useful.",
+   "prompt": "Suggest one name and a one-line tagline for a neighborhood tool-lending library's website. Reply with only the name on the first line and the tagline on the second.",
+   "checks": {
+    "lines": 2,
+    "maxWords": 25
+   }
+  },
+  {
+   "id": "create-02",
+   "category": "creative",
+   "purpose": "Short decorative copy, where variety is welcome but coherence is required.",
+   "prompt": "Write a four-line poem for a weather app's rainy-day screen.",
+   "checks": {
+    "lines": 4,
+    "maxWords": 50
+   }
+  },
+  {
+   "id": "create-03",
+   "category": "creative",
+   "purpose": "Brand-voice copy for a small site, a typical creative-writing request.",
+   "prompt": "Write a short, friendly 404 (page not found) message for a bakery website, in under 40 words. Reply with the message only.",
+   "checks": {
+    "maxWords": 40,
+    "noPreamble": true
+   }
+  },
+  {
+   "id": "create-04",
+   "category": "creative",
+   "purpose": "Brainstorms several options in one response, where variety within and across responses is the point.",
+   "prompt": "Brainstorm five names for a free weekend coding club for teenagers. Reply with the names only, one per line.",
+   "checks": {
+    "lines": 5,
+    "maxWords": 30
+   }
+  }
+ ],
+ "responses": [
+  {
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "login",
+   "error": null,
+   "createMs": 138,
+   "ttftMs": 547,
+   "totalMs": 547,
+   "resolvedMode": "balanced",
+   "contextUsage": 64
+  },
+  {
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "login",
+   "error": null,
+   "createMs": 80,
+   "ttftMs": 116,
+   "totalMs": 116,
+   "resolvedMode": "balanced",
+   "contextUsage": 64
+  },
+  {
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "login",
+   "error": null,
+   "createMs": 80,
+   "ttftMs": 118,
+   "totalMs": 118,
+   "resolvedMode": "balanced",
+   "contextUsage": 64
+  },
+  {
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "2026-03-14",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 183,
+   "totalMs": 319,
+   "resolvedMode": "balanced",
+   "contextUsage": 70
+  },
+  {
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "2026-03-14",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 154,
+   "totalMs": 291,
+   "resolvedMode": "balanced",
+   "contextUsage": 70
+  },
+  {
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "2026-03-14",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 153,
+   "totalMs": 290,
+   "resolvedMode": "balanced",
+   "contextUsage": 70
+  },
+  {
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "mixed",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 169,
+   "totalMs": 169,
+   "resolvedMode": "balanced",
+   "contextUsage": 52
+  },
+  {
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "mixed",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 157,
+   "totalMs": 158,
+   "resolvedMode": "balanced",
+   "contextUsage": 52
+  },
+  {
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "mixed",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 158,
+   "totalMs": 158,
+   "resolvedMode": "balanced",
+   "contextUsage": 52
+  },
+  {
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "{\n  \"title\": \"Accra JavaScript meetup\",\n  \"date\": \"2026-05-09\",\n  \"city\": \"Accra\",\n  \"online\": true\n}",
+   "error": null,
+   "createMs": 82,
+   "ttftMs": 262,
+   "totalMs": 954,
+   "resolvedMode": "balanced",
+   "contextUsage": 212
+  },
+  {
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "{\n  \"title\": \"Accra JavaScript meetup\",\n  \"date\": \"2026-05-09\",\n  \"city\": \"Accra\",\n  \"online\": true\n}",
+   "error": null,
+   "createMs": 79,
+   "ttftMs": 160,
+   "totalMs": 853,
+   "resolvedMode": "balanced",
+   "contextUsage": 212
+  },
+  {
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "{\n  \"title\": \"Accra JavaScript meetup\",\n  \"date\": \"2026-05-09\",\n  \"city\": \"Accra\",\n  \"online\": true\n}",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 161,
+   "totalMs": 852,
+   "resolvedMode": "balanced",
+   "contextUsage": 212
+  },
+  {
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "{\"topics\": [\"accessibility\", \"design\"]}",
+   "error": null,
+   "createMs": 78,
+   "ttftMs": 206,
+   "totalMs": 334,
+   "resolvedMode": "balanced",
+   "contextUsage": 139
+  },
+  {
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "{\"topics\": [\"accessibility\", \"design\"]}",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 176,
+   "totalMs": 297,
+   "resolvedMode": "balanced",
+   "contextUsage": 139
+  },
+  {
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "{\"topics\": [\"accessibility\", \"design\"]}",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 176,
+   "totalMs": 297,
+   "resolvedMode": "balanced",
+   "contextUsage": 139
+  },
+  {
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "{\n  \"items\": [\n    {\n      \"name\": \"oat flat white\",\n      \"quantity\": 2\n    },\n    {\n      \"name\": \"cardamom bun\",\n      \"quantity\": 1\n    }\n  ],\n  \"pickupName\": null\n}",
+   "error": null,
+   "createMs": 80,
+   "ttftMs": 200,
+   "totalMs": 1207,
+   "resolvedMode": "balanced",
+   "contextUsage": 224
+  },
+  {
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "{\"items\": [{\"name\": \"oat flat white\", \"quantity\": 2}, {\"name\": \"cardamom bun\", \"quantity\": 1}], \"pickupName\": null}",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 161,
+   "totalMs": 746,
+   "resolvedMode": "balanced",
+   "contextUsage": 196
+  },
+  {
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "{\n  \"items\": [\n    {\n      \"name\": \"oat flat white\",\n      \"quantity\": 2\n    },\n    {\n      \"name\": \"cardamom bun\",\n      \"quantity\": 1\n    }\n  ],\n  \"pickupName\": null\n}",
+   "error": null,
+   "createMs": 78,
+   "ttftMs": 158,
+   "totalMs": 1167,
+   "resolvedMode": "balanced",
+   "contextUsage": 224
+  },
+  {
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "La biblioteca municipal estará cerrada el lunes por inventario y reabre martes a las 9:00.\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 145,
+   "totalMs": 467,
+   "resolvedMode": "balanced",
+   "contextUsage": 73
+  },
+  {
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "La biblioteca municipal estará cerrada el lunes por inventario y reabrirá el martes a las 9:00.\n",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 136,
+   "totalMs": 496,
+   "resolvedMode": "balanced",
+   "contextUsage": 76
+  },
+  {
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "La biblioteca municipal cierra el lunes para inventario y reabre el martes a las 9:00.\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 136,
+   "totalMs": 450,
+   "resolvedMode": "balanced",
+   "contextUsage": 73
+  },
+  {
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "明日の会議ですが、10時以降に変更させていただきました。",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 132,
+   "totalMs": 319,
+   "resolvedMode": "balanced",
+   "contextUsage": 56
+  },
+  {
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "明日の会議ですが、10時以降に変更させていただきたく存じます。",
+   "error": null,
+   "createMs": 7,
+   "ttftMs": 117,
+   "totalMs": 350,
+   "resolvedMode": "balanced",
+   "contextUsage": 60
+  },
+  {
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "明日の会議ですが、10時以降に変更させていただきたく存じます。",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 123,
+   "totalMs": 348,
+   "resolvedMode": "balanced",
+   "contextUsage": 60
+  },
+  {
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Order 4821 shipped! Expected arrival: Thursday.\n\n\n\n",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 85,
+   "totalMs": 276,
+   "resolvedMode": "balanced",
+   "contextUsage": 72
+  },
+  {
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Order 4821 shipped! Expected arrival: Thursday. \n",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 83,
+   "totalMs": 281,
+   "resolvedMode": "balanced",
+   "contextUsage": 73
+  },
+  {
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Order #4821 shipped! Expect delivery Thursday. \n",
+   "error": null,
+   "createMs": 82,
+   "ttftMs": 83,
+   "totalMs": 275,
+   "resolvedMode": "balanced",
+   "contextUsage": 72
+  },
+  {
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Dark mode now automatically follows your system setting, though you can customize it further in Settings.\n\n\n\n",
+   "error": null,
+   "createMs": 79,
+   "ttftMs": 83,
+   "totalMs": 345,
+   "resolvedMode": "balanced",
+   "contextUsage": 77
+  },
+  {
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Dark mode now follows your device's system setting, and can be manually adjusted within the Settings.\n\n\n\n",
+   "error": null,
+   "createMs": 82,
+   "ttftMs": 85,
+   "totalMs": 374,
+   "resolvedMode": "balanced",
+   "contextUsage": 79
+  },
+  {
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Dark mode now follows your device's system setting, and you can also customize it in Settings.",
+   "error": null,
+   "createMs": 81,
+   "ttftMs": 84,
+   "totalMs": 355,
+   "resolvedMode": "balanced",
+   "contextUsage": 78
+  },
+  {
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Design Review Moved to Monday",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 135,
+   "totalMs": 201,
+   "resolvedMode": "balanced",
+   "contextUsage": 55
+  },
+  {
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Design Review Moved to Monday - Please Update Schedules\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 136,
+   "totalMs": 266,
+   "resolvedMode": "balanced",
+   "contextUsage": 60
+  },
+  {
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Design Review Moved to Monday",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 135,
+   "totalMs": 192,
+   "resolvedMode": "balanced",
+   "contextUsage": 55
+  },
+  {
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Versand",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 171,
+   "totalMs": 186,
+   "resolvedMode": "balanced",
+   "contextUsage": 57
+  },
+  {
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Versand",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 158,
+   "totalMs": 173,
+   "resolvedMode": "balanced",
+   "contextUsage": 57
+  },
+  {
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Versand",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 157,
+   "totalMs": 172,
+   "resolvedMode": "balanced",
+   "contextUsage": 57
+  },
+  {
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Pourriez-vous s'il vous plaît m'envoyer la facture avant vendredi ?\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 152,
+   "totalMs": 410,
+   "resolvedMode": "balanced",
+   "contextUsage": 70
+  },
+  {
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Pourriez-vous s'il vous plaît m'envoyer la facture avant vendredi ?\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 136,
+   "totalMs": 424,
+   "resolvedMode": "balanced",
+   "contextUsage": 72
+  },
+  {
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Pourriez-vous s'il vous plaît m'envoyer la facture avant vendredi ?\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 137,
+   "totalMs": 392,
+   "resolvedMode": "balanced",
+   "contextUsage": 70
+  },
+  {
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "The pool will be closed this Tuesday and Wednesday for some necessary maintenance. We're looking forward to reopening on Thursday at 7:00 AM!\n\n\n\n",
+   "error": null,
+   "createMs": 68,
+   "ttftMs": 132,
+   "totalMs": 584,
+   "resolvedMode": "balanced",
+   "contextUsage": 115
+  },
+  {
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "The pool will be closed this Tuesday and Wednesday for some routine maintenance. We'll be back to splashing around on Thursday at 7:00 AM!\n\n\n\n",
+   "error": null,
+   "createMs": 64,
+   "ttftMs": 123,
+   "totalMs": 585,
+   "resolvedMode": "balanced",
+   "contextUsage": 116
+  },
+  {
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Our pool will be closed this Tuesday and Wednesday for some necessary maintenance. We'll be back to normal operations on Thursday at 7:00 AM. We appreciate your patience!\n\n\n\n",
+   "error": null,
+   "createMs": 66,
+   "ttftMs": 123,
+   "totalMs": 654,
+   "resolvedMode": "balanced",
+   "contextUsage": 121
+  },
+  {
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "- The river cleanup has been rescheduled to Sunday morning due to rain.\n- Participants should bring their own gloves; bags and water will be provided.\n\n\n\n",
+   "error": null,
+   "createMs": 69,
+   "ttftMs": 95,
+   "totalMs": 534,
+   "resolvedMode": "balanced",
+   "contextUsage": 93
+  },
+  {
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "- The river cleanup is rescheduled for Sunday morning due to a rain forecast.\n- Participants should bring their own gloves; bags and water will be provided.\n\n\n\n",
+   "error": null,
+   "createMs": 70,
+   "ttftMs": 96,
+   "totalMs": 539,
+   "resolvedMode": "balanced",
+   "contextUsage": 94
+  },
+  {
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "- The river cleanup will now be held this Sunday morning due to a rain forecast.\n- Participants should bring their own gloves; bags and water will be provided by organizers.",
+   "error": null,
+   "createMs": 69,
+   "ttftMs": 95,
+   "totalMs": 582,
+   "resolvedMode": "balanced",
+   "contextUsage": 97
+  },
+  {
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Oops! You've reached the limit for how much stuff you can store in your notes. Please delete some existing notes to make room for new ones. \n",
+   "error": null,
+   "createMs": 80,
+   "ttftMs": 77,
+   "totalMs": 532,
+   "resolvedMode": "balanced",
+   "contextUsage": 86
+  },
+  {
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "It looks like you've reached the limit on how much stuff you can store in your notes.  To fix this, you'll need to delete some old notes or free up space.\n\n\n\n",
+   "error": null,
+   "createMs": 82,
+   "ttftMs": 72,
+   "totalMs": 627,
+   "resolvedMode": "balanced",
+   "contextUsage": 93
+  },
+  {
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "It looks like you've reached the limit for how much stuff you can store in your notes.  Please delete some existing notes or organize your information to free up space!\n\n\n\n",
+   "error": null,
+   "createMs": 82,
+   "ttftMs": 72,
+   "totalMs": 572,
+   "resolvedMode": "balanced",
+   "contextUsage": 89
+  },
+  {
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "cycling, canal path, Leeds, Skipton, family cycling, bike touring, UK cycling, kids cycling, family holidays, cycling with kids, long weekend, cycling route, cycling gear, bike cafés, canal holidays\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 171,
+   "totalMs": 781,
+   "resolvedMode": "balanced",
+   "contextUsage": 124
+  },
+  {
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Cycling, Canal Path, Leeds, Skipton, Family Cycling, Kids Cycling, Cycling with Kids, Cycle Route, Travel, UK Travel, Weekend Trip, Cycling Holidays, Canal Tunnel, Family Adventures, Bike Packing, Cafés, Cycle Friendly\n",
+   "error": null,
+   "createMs": 3,
+   "ttftMs": 145,
+   "totalMs": 876,
+   "resolvedMode": "balanced",
+   "contextUsage": 129
+  },
+  {
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Cycling, Canal Path, Leeds, Skipton, Family Cycling, Kids Activities, UK Cycling, Cycle Route, Holiday, Weekend Getaway, Cycling with Kids, Travel, Leeds to Skipton, Canal Towpath, Cycle Holiday, Family Travel\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 141,
+   "totalMs": 831,
+   "resolvedMode": "balanced",
+   "contextUsage": 129
+  },
+  {
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Gear Up!\nBorrow, share, and build together.",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 128,
+   "totalMs": 292,
+   "resolvedMode": "balanced",
+   "contextUsage": 60
+  },
+  {
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "GearUp Neighbors\nBorrow, share, and build together.",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 123,
+   "totalMs": 283,
+   "resolvedMode": "balanced",
+   "contextUsage": 60
+  },
+  {
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "GearUp Neighborhood\nBorrow, share, and build together.\n",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 125,
+   "totalMs": 302,
+   "resolvedMode": "balanced",
+   "contextUsage": 61
+  },
+  {
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "The skies weep soft, a gentle gray,\nA cozy day to stay inside, they say.\nLet raindrops whisper on the pane,\nAnd peace be found in gentle rain. \n\n\n\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 109,
+   "totalMs": 672,
+   "resolvedMode": "balanced",
+   "contextUsage": 67
+  },
+  {
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "The skies weep soft, a gentle gray,\nA cozy pause in sun's bright ray.\nStay warm inside, let worries cease,\nAnd find the calm in rainy peace. \n\n\n\n",
+   "error": null,
+   "createMs": 3,
+   "ttftMs": 101,
+   "totalMs": 665,
+   "resolvedMode": "balanced",
+   "contextUsage": 68
+  },
+  {
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "The skies are weeping, soft and low,\nA gentle rhythm, a steady flow.\nStay cozy in, let worries cease,\nRainy days bring quiet peace. \n\n\n\n",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 101,
+   "totalMs": 624,
+   "resolvedMode": "balanced",
+   "contextUsage": 65
+  },
+  {
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Oops! Looks like this page is missing. 🎂 Maybe you took a wrong turn? You can always head back to our main page to find something delicious! 😊 [Link to Homepage]\n\n\n\n",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 124,
+   "totalMs": 679,
+   "resolvedMode": "balanced",
+   "contextUsage": 83
+  },
+  {
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "Oops! Looks like this page vanished. 🎂 Maybe it's hiding under a delicious pastry? You can always find something sweet on our homepage! [Link to Homepage] 😊\n\n\n\n",
+   "error": null,
+   "createMs": 4,
+   "ttftMs": 122,
+   "totalMs": 652,
+   "resolvedMode": "balanced",
+   "contextUsage": 81
+  },
+  {
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Oops! Looks like this sweet treat isn't here. 🍰 Our apologies! Maybe browse our other delicious offerings [link to homepage]? 🍪🍩\n\n\n\n",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 123,
+   "totalMs": 576,
+   "resolvedMode": "balanced",
+   "contextUsage": 76
+  },
+  {
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "output": "Code Explorers\nPixel Pioneers\nByte Buddies\nDebug Squad\nLogic League",
+   "error": null,
+   "createMs": 1,
+   "ttftMs": 119,
+   "totalMs": 348,
+   "resolvedMode": "balanced",
+   "contextUsage": 50
+  },
+  {
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "output": "CodeSpark Weekend\nTeen Dev HQ\nPixel Pioneers\nAlgorithm Alley\nCtrl+Alt+Create\n",
+   "error": null,
+   "createMs": 3,
+   "ttftMs": 119,
+   "totalMs": 408,
+   "resolvedMode": "balanced",
+   "contextUsage": 54
+  },
+  {
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "output": "Code Crafters\nByte Buddies\nDebug Squad\nPixel Pioneers\nAlgorithm Alley\n",
+   "error": null,
+   "createMs": 2,
+   "ttftMs": 114,
+   "totalMs": 343,
+   "resolvedMode": "balanced",
+   "contextUsage": 51
+  }
+ ],
+ "finishedAt": "2026-12-23T00:46:55.625Z"
+}
