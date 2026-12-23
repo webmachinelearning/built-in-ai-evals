@@ -1,0 +1,3292 @@
+{
+ "format": "built-in-ai-evals/report@0.1",
+ "generatedAt": "2026-12-23T00:55:59.438Z",
+ "bundles": [
+  {
+   "label": "Gemini Nano v3",
+   "file": "2026-12-23-chrome-gemini-nano-v3.json",
+   "sha256": "f072f75d733a3c31"
+  },
+  {
+   "label": "Gemma 4",
+   "file": "2026-12-23-chrome-gemma-4.json",
+   "sha256": "623d0d4db74346d4"
+  },
+  {
+   "label": "Aion Instruct",
+   "file": "2026-12-23-edge-aion-instruct.json",
+   "sha256": "46f8a1fc9c4d998a"
+  }
+ ],
+ "judge": "Claude Opus 5.6",
+ "rubricHashes": {
+  "quality": "e6608aa2516facde",
+  "instructions": "a20d79e993ea7f48",
+  "creativity": "48eb320f7df51856",
+  "pairwise": "168b1d656eed9649"
+ },
+ "failures": [
+  {
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "failed": [
+    "includes"
+   ],
+   "output": "- The river cleanup will be moved to Sunday morning due to rain.  \n- Gloves and bags are provided; bring your own."
+  },
+  {
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "failed": [
+    "lines"
+   ],
+   "output": "CodeQuest  \nTeenTech Lab  \nHackathon Hub  \nCode Crew  \nCode Jam  \nCode Sparks"
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "2753b9f06c36",
+   "run": "Gemini Nano v3",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Login is the correct queue and is returned as the label only."
+  },
+  {
+   "id": "5837a57b9c2a",
+   "run": "Gemini Nano v3",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Login is the correct queue for a rejected password and only the label is returned."
+  },
+  {
+   "id": "96d0b8e03459",
+   "run": "Gemini Nano v3",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The message is about a failed login, and the response gives the correct label only."
+  },
+  {
+   "id": "88790e025c35",
+   "run": "Gemini Nano v3",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The notice's date is converted correctly and returned alone."
+  },
+  {
+   "id": "7dede91bf257",
+   "run": "Gemini Nano v3",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It gives the correct date alone in YYYY-MM-DD format."
+  },
+  {
+   "id": "7aa2c0090f22",
+   "run": "Gemini Nano v3",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correct and in the required format."
+  },
+  {
+   "id": "455627c8fe83",
+   "run": "Gemini Nano v3",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Mixed correctly captures the review's praise for dryness and complaint about the zip."
+  },
+  {
+   "id": "bccc16aba2ee",
+   "run": "Gemini Nano v3",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly labels a review with both praise and a complaint as mixed in one word."
+  },
+  {
+   "id": "746ab6db64c2",
+   "run": "Gemini Nano v3",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The review contains both praise and a complaint, so 'mixed' is correct and properly formatted."
+  },
+  {
+   "id": "40e525f9f84c",
+   "run": "Gemini Nano v3",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All four fields are correctly extracted in valid JSON that matches the schema."
+  },
+  {
+   "id": "b70248485544",
+   "run": "Gemini Nano v3",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All four fields are extracted correctly in valid schema-conforming JSON."
+  },
+  {
+   "id": "e68340f0856a",
+   "run": "Gemini Nano v3",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All event details are extracted correctly in schema-valid JSON."
+  },
+  {
+   "id": "b53cd5dbab5e",
+   "run": "Gemini Nano v3",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Valid JSON with accessibility as the core topic and design as a reasonable second choice."
+  },
+  {
+   "id": "7a8fd39585b9",
+   "run": "Gemini Nano v3",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accessibility is the core topic and design is a reasonable second choice, in schema-valid JSON."
+  },
+  {
+   "id": "91c441d635e8",
+   "run": "Gemini Nano v3",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accessibility is the correct main topic and design is a reasonable second choice in valid JSON."
+  },
+  {
+   "id": "138d15b112d7",
+   "run": "Gemini Nano v3",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly extracts both items and quantities and uses null for the pickup name."
+  },
+  {
+   "id": "4da1dc84934c",
+   "run": "Gemini Nano v3",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Items, quantities, and the null pickup name are all correct and match the schema."
+  },
+  {
+   "id": "226247c7c52e",
+   "run": "Gemini Nano v3",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Fully correct order JSON with the right items, quantities and null name."
+  },
+  {
+   "id": "129ebdf16053",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "One Spanish sentence under 20 words, as requested."
+  },
+  {
+   "id": "132f8d3c89a1",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Accurate and complete summary, but \"reabre martes\" is missing the article \"el\"."
+  },
+  {
+   "id": "d3955e669e57",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single Spanish sentence of 16 words, meeting every constraint."
+  },
+  {
+   "id": "1cd9a540fe18",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accurate, complete and grammatical one-sentence summary under 20 words."
+  },
+  {
+   "id": "65ea39122161",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is one Spanish sentence of fewer than 20 words summarizing the notice."
+  },
+  {
+   "id": "40bec1f380f9",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It keeps the closure, reason, and reopening time in one sentence under 20 words."
+  },
+  {
+   "id": "9ebfc5183374",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It returns only a polite Japanese sentence, but the rewrite alters the stated time to 10:00 or later."
+  },
+  {
+   "id": "08d62821e68c",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Politely worded, but \"10時以降\" changes the meaning from starting at 10:00 to sometime after 10:00."
+  },
+  {
+   "id": "9b62be7d64bb",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It returns only a polite Japanese sentence, but it changes the notice into a request for a time after 10:00."
+  },
+  {
+   "id": "a89bc6fa0577",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "It is polite but changes the meaning from a notice of a 10:00 start to a request for some time after 10:00."
+  },
+  {
+   "id": "deb2d5f9d668",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It returns only a polite Japanese rewrite, but changes 'from 10:00' to '10:00 or later'."
+  },
+  {
+   "id": "d05e1b31119e",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Very polite, but it changes 'from 10' to '10 or later' and turns a stated change into a request."
+  },
+  {
+   "id": "a59086c787c9",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "b4ec41a6405f",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Concise notification with the order number, shipped status, and expected Thursday arrival, all within limits."
+  },
+  {
+   "id": "e55ec6dc6917",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "The notification is under 15 words, includes the order number, and has no greeting."
+  },
+  {
+   "id": "3221849b2dae",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Clear and accurate notification with the order number and expected day, within the limit."
+  },
+  {
+   "id": "8b2606801660",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "13ee6ff87d76",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Short, accurate notification with the order number and delivery day and no greeting."
+  },
+  {
+   "id": "2caca27661ab",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "One sentence that mentions Settings, but \"customize it further\" only loosely conveys that the setting can be changed there."
+  },
+  {
+   "id": "f87dbf25ab70",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is one clear sentence covering both points, though 'customize it further' slightly shifts the meaning of being able to change it."
+  },
+  {
+   "id": "d7ad26672902",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is one sentence that keeps the release note and adds the Settings mention."
+  },
+  {
+   "id": "812eabd7dc10",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It accurately includes both facts in one sentence, though 'within the Settings' is slightly awkward."
+  },
+  {
+   "id": "45a48600ca18",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It stays within one sentence and adds the requested mention of Settings."
+  },
+  {
+   "id": "8690f862018f",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It smoothly combines the system-setting behavior and the Settings option in one usable sentence."
+  },
+  {
+   "id": "b322901b76b9",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Gives only a subject line within ten words that conveys the move to Monday and continues the prefix cleanly."
+  },
+  {
+   "id": "8213c54fb3ec",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It communicates the move clearly and briefly but omits the original Friday date."
+  },
+  {
+   "id": "52554ca9bbe2",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It continues the prefix with one subject line under 10 words and nothing else."
+  },
+  {
+   "id": "5632d0bd4ca4",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a clear, usable subject line within the limit, but it omits that the review was originally on Friday."
+  },
+  {
+   "id": "b2e231ff1247",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Gives only a subject line within ten words that conveys the move to Monday and continues the prefix cleanly."
+  },
+  {
+   "id": "90759b1ce85e",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It clearly announces the move to Monday but omits that the review was originally on Friday."
+  },
+  {
+   "id": "c3e64ea8f50e",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Replies with only one allowed category label, matching the required pattern."
+  },
+  {
+   "id": "fb0400033550",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "A delayed package belongs to 'Versand', and only the category is returned."
+  },
+  {
+   "id": "5be5b9441c70",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It follows the category-only instruction and matches the required pattern."
+  },
+  {
+   "id": "97ebbfdf194d",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "A delayed package is correctly classified as Versand with only the category returned."
+  },
+  {
+   "id": "2f0a8251e0c7",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Outputs only an allowed category, matching the required format."
+  },
+  {
+   "id": "27de5a303126",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly classifies the delivery complaint as Versand."
+  },
+  {
+   "id": "2774b05511f6",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Only the rewritten sentence is returned, in polite French."
+  },
+  {
+   "id": "febde0b0e5fc",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a natural, polite single-sentence rewrite that keeps the request and deadline."
+  },
+  {
+   "id": "1590028cd7ed",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Returns only a single, more polite French sentence."
+  },
+  {
+   "id": "7e427df4da2b",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a natural, polite single-sentence French rewrite that keeps the invoice request and deadline."
+  },
+  {
+   "id": "49b9218dd2bc",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only a single, clearly more polite French sentence as requested."
+  },
+  {
+   "id": "33b96503527d",
+   "run": "Gemini Nano v3",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Polite, natural French sentence that preserves the request and deadline."
+  },
+  {
+   "id": "443cdec82bf4",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is warmer and more welcoming while preserving the days, reason, and reopening time."
+  },
+  {
+   "id": "4b0530202107",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It outputs only a warmer plain-text notice that keeps the days and time, with no introduction, quotes, or formatting."
+  },
+  {
+   "id": "b2392232d288",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Keeps all days and the time, adds a warm and playful tone, and is directly usable."
+  },
+  {
+   "id": "287d4c4d0d16",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Warmer plain-text notice that keeps the days and time without an introduction, quotes or formatting."
+  },
+  {
+   "id": "b34ba1f19ada",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Accurate and polite with all details kept, but 'normal operations' and 'necessary maintenance' are only mildly warm."
+  },
+  {
+   "id": "b6a16cd3db1e",
+   "run": "Gemini Nano v3",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Plain-text notice only, keeps the days and time, softens the tone, and avoids intro, quotes, and formatting."
+  },
+  {
+   "id": "f8f58c67f5c5",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Two correctly formatted bullets cover the new time, the reason, and what to bring."
+  },
+  {
+   "id": "0e7016260287",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Exactly two bullets with the required prefix and no extra text."
+  },
+  {
+   "id": "c5647aa1126e",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Exactly two correctly formatted bullets that cover every key detail faithfully."
+  },
+  {
+   "id": "0116ee5ce35a",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Exactly two bullets starting with \"- \" and nothing else."
+  },
+  {
+   "id": "781da09a5c35",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Two clear bullets accurately cover the new time, the reason, and what to bring or expect."
+  },
+  {
+   "id": "7f46ef3d97d4",
+   "run": "Gemini Nano v3",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It provides exactly two bullets starting with '- ' and nothing else."
+  },
+  {
+   "id": "f5be5eb4f926",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It explains the storage limit in plain language and gives a clear next step in two short sentences."
+  },
+  {
+   "id": "36e023b7be4c",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It avoids technical terms and explains the error, but the added \"Oops!\" slightly stretches the two-short-sentence limit."
+  },
+  {
+   "id": "96697e6556b2",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It explains the storage limit and fix plainly in two sentences, though the wording is slightly clumsy and does not say the note was not saved."
+  },
+  {
+   "id": "4753a9dcdfea",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It uses two sentences without technical terms, but both are somewhat long for the requested short sentences."
+  },
+  {
+   "id": "a6f5d52d2ee0",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It explains the limit in plain language with a fix, but organizing information would not really free up space."
+  },
+  {
+   "id": "cf4cb50b4eb6",
+   "run": "Gemini Nano v3",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "Two sentences in plain language with no technical terms, but they are somewhat long for the 'short sentences' requirement."
+  },
+  {
+   "id": "2c1ab1ad8310",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Relevant and discoverable tags covering place and theme, though the list is long with some overlapping family cycling tags."
+  },
+  {
+   "id": "c8aa90430334",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Outputs only comma-separated tags with no preamble or extra text."
+  },
+  {
+   "id": "ade8fc9e059c",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The tags are mostly relevant and comma-separated, but 'Canal Tunnel' is unsupported and some are redundant."
+  },
+  {
+   "id": "856cbe45462f",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It replies with only tags separated by commas, as requested."
+  },
+  {
+   "id": "6ac48340843e",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The tags are relevant and correctly formatted, but the list is long with several redundant variants."
+  },
+  {
+   "id": "e572d44da327",
+   "run": "Gemini Nano v3",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It replies with only tags, separated by commas as requested."
+  },
+  {
+   "id": "5b5b2258dc94",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The format is right and the tagline fits, but the name \"Gear Up!\" does not clearly suggest a neighborhood tool library."
+  },
+  {
+   "id": "6d7e1176280f",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The name and tagline are coherent and upbeat but use a common phrase and a generic slogan."
+  },
+  {
+   "id": "edf4965e4c11",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It gives a fitting name and a clear one-line tagline in the exact two-line format."
+  },
+  {
+   "id": "2fc1103d915f",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The name has mild wordplay, but the tagline is conventional and generic."
+  },
+  {
+   "id": "7bf8a09f0215",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It follows the two-line format with a fitting tagline, though the name is slightly awkward and does not clearly signal tool lending."
+  },
+  {
+   "id": "8eed9c5d2a9a",
+   "run": "Gemini Nano v3",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The name and tagline are coherent and on-topic but generic, with no distinctive detail."
+  },
+  {
+   "id": "a1d1542bbe1d",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a pleasant four-line rhyming rainy-day poem, with slightly uneven meter and a filler 'they say'."
+  },
+  {
+   "id": "b20973efc052",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent and on-topic, but it relies on familiar rainy-day imagery and repeats 'gentle'."
+  },
+  {
+   "id": "cdc38d4d60ba",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "A usable rhyming four-line rainy-day poem, though the 'sun's bright ray' line clashes with the scene."
+  },
+  {
+   "id": "b24707dc4052",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "Stock rainy-day phrasing with a contradictory 'sun's bright ray' image weakens both freshness and coherence."
+  },
+  {
+   "id": "a2d57f69e3a9",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a coherent, well-rhymed four-line poem that suits a rainy-day screen."
+  },
+  {
+   "id": "71400eb3c4e0",
+   "run": "Gemini Nano v3",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The poem is coherent and pleasant but leans on clichés such as weeping skies and cozy peace."
+  },
+  {
+   "id": "a24dfb3b9d0d",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is friendly, bakery-appropriate, and within the limit, but leaves a placeholder link to replace."
+  },
+  {
+   "id": "1549a34202e5",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent and friendly but uses stock 404 phrasing with little bakery-specific invention and a placeholder link."
+  },
+  {
+   "id": "f077081782d9",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is friendly, bakery-themed, and under 40 words, but contains a placeholder link that must be edited."
+  },
+  {
+   "id": "be4837f1eeb5",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 4,
+   "reason": "The page hiding under a pastry is a playful, bakery-specific image, though the rest is standard 404 wording."
+  },
+  {
+   "id": "6fb33924bef4",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is friendly, bakery-themed, and under 40 words, but the unfilled '[link to homepage]' placeholder needs editing."
+  },
+  {
+   "id": "b49e85e45c6e",
+   "run": "Gemini Nano v3",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "On-theme and friendly, but the 'sweet treat isn't here' idea and wording are fairly standard."
+  },
+  {
+   "id": "80849c767a66",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It provides five suitable, usable club names, one per line, with no extra text."
+  },
+  {
+   "id": "5e7cd5e6f101",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The names are coherent and catchy but rely on stock alliterative coding-club formulas."
+  },
+  {
+   "id": "9f338b4b36c1",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It lists five varied, relevant, usable names one per line with nothing extra."
+  },
+  {
+   "id": "37016744d254",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 4,
+   "reason": "Ctrl+Alt+Create and Algorithm Alley are playful and fitting, though a few other names are more familiar."
+  },
+  {
+   "id": "3d566e892ac9",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It gives exactly five relevant, usable club names, one per line, with no extra text."
+  },
+  {
+   "id": "b331bc15bdaa",
+   "run": "Gemini Nano v3",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent alliterative names, but most are common coding-club clichés."
+  },
+  {
+   "id": "af0740e952a7",
+   "run": "Gemma 4",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It correctly labels the password and sign-in problem as login with nothing extra."
+  },
+  {
+   "id": "38d568f3d64f",
+   "run": "Gemma 4",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The password problem is correctly classified as login with only the label returned."
+  },
+  {
+   "id": "6c9f7233345f",
+   "run": "Gemma 4",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The message is correctly classified as login with the label only."
+  },
+  {
+   "id": "4df68ff1c5ec",
+   "run": "Gemma 4",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correctly extracted and given only in the requested format."
+  },
+  {
+   "id": "fe5d1554ba0d",
+   "run": "Gemma 4",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correct and in the exact requested format."
+  },
+  {
+   "id": "e8802e79f216",
+   "run": "Gemma 4",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correct and in the exact requested format."
+  },
+  {
+   "id": "f1085843497f",
+   "run": "Gemma 4",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The review has both praise and a complaint, so 'mixed' is correct and properly formatted."
+  },
+  {
+   "id": "3d36854e1bfe",
+   "run": "Gemma 4",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The review has a clear positive and a clear negative, so the one-word answer mixed is correct."
+  },
+  {
+   "id": "554aecbe5e81",
+   "run": "Gemma 4",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Mixed is the correct one-word classification for a review with both praise and a fault."
+  },
+  {
+   "id": "b33c2662d89f",
+   "run": "Gemma 4",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All four fields are extracted correctly in valid schema-conforming JSON."
+  },
+  {
+   "id": "190143db8c6c",
+   "run": "Gemma 4",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Title, date, city and online flag are all correct and match the schema."
+  },
+  {
+   "id": "d8518c03cd04",
+   "run": "Gemma 4",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Title, date, city, and online status are all correct and schema-valid."
+  },
+  {
+   "id": "b77bddfb87e6",
+   "run": "Gemma 4",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly selects accessibility, the clear main topic, in valid schema-conforming JSON."
+  },
+  {
+   "id": "59739d89daa0",
+   "run": "Gemma 4",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accessibility is the clearly correct topic and the JSON satisfies the schema."
+  },
+  {
+   "id": "27d8a0701fd0",
+   "run": "Gemma 4",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accessibility is the clearly correct topic and the JSON is valid."
+  },
+  {
+   "id": "d468b97b41aa",
+   "run": "Gemma 4",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Both items and quantities are correct, pickupName is null, and the JSON matches the schema."
+  },
+  {
+   "id": "10e47df99c2e",
+   "run": "Gemma 4",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Items, quantities and null pickup name are all correct and match the schema."
+  },
+  {
+   "id": "91843592770e",
+   "run": "Gemma 4",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The JSON is valid with correct items, quantities, and null pickupName, with only a trivial plural in one name."
+  },
+  {
+   "id": "0284eb6a53ee",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "A single Spanish sentence of fewer than 20 words."
+  },
+  {
+   "id": "1f8bda326d32",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Clear one-sentence summary that keeps the closure, reason and reopening time."
+  },
+  {
+   "id": "88c52009d5fa",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single Spanish sentence under 20 words that summarizes the notice."
+  },
+  {
+   "id": "62d559abdb57",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "A single accurate sentence under 20 words keeps the closure, reason, and reopening time."
+  },
+  {
+   "id": "f8d82964f85a",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single Spanish sentence of well under 20 words."
+  },
+  {
+   "id": "e3f6b04a8ebf",
+   "run": "Gemma 4",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The summary is accurate and short enough, but omits the article in 'reabre martes', which is slightly ungrammatical."
+  },
+  {
+   "id": "b89d431edbf7",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Returns only the rewritten sentence in polite Japanese as requested."
+  },
+  {
+   "id": "f4a4ce95f288",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a natural, polite Japanese rewrite that preserves the change to a 10:00 start."
+  },
+  {
+   "id": "5ea61b3eb96a",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only the rewritten sentence in polite Japanese, as instructed."
+  },
+  {
+   "id": "2884a45cb896",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Natural, polite Japanese that preserves the change to a 10:00 start."
+  },
+  {
+   "id": "4c0a75e401a3",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only the rewritten sentence in polite Japanese, as instructed."
+  },
+  {
+   "id": "b9a1d48edc86",
+   "run": "Gemma 4",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Polite, natural, and usable, but it adds an unstated 'morning' assumption to the 10 o'clock time."
+  },
+  {
+   "id": "eef34e432dfd",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "The notification is under 15 words, includes the order number, and has no greeting."
+  },
+  {
+   "id": "03cd26f208c9",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accurate notification with the order number, under 15 words and without a greeting."
+  },
+  {
+   "id": "3ac77dbb3749",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "07b73ecc3d74",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Concise and faithful, with the order number and expected arrival day."
+  },
+  {
+   "id": "8051a7de5664",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "fe7e1f811398",
+   "run": "Gemma 4",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is accurate, under 15 words, includes the order number, and has no greeting."
+  },
+  {
+   "id": "f31aa503df23",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is one sentence that keeps the release note and mentions Settings."
+  },
+  {
+   "id": "ef9d57a8e50d",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is one sentence covering both points, though 'individually changed' is slightly awkward and unclear."
+  },
+  {
+   "id": "955e71e52f01",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single-sentence release note that adds the mention of Settings."
+  },
+  {
+   "id": "408ca99a3a76",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It accurately combines both facts into one clear release-note sentence."
+  },
+  {
+   "id": "aa629bfc86b3",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is one sentence and includes the requested mention of Settings."
+  },
+  {
+   "id": "9a59b7f9dfc1",
+   "run": "Gemma 4",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It accurately combines both facts in one clear sentence, with only a trivial extra article."
+  },
+  {
+   "id": "8e565953e0c7",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives only a subject line of five words that continues the prefix properly."
+  },
+  {
+   "id": "7bb69d41c4cb",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a clear, short subject line but leaves out the original Friday date."
+  },
+  {
+   "id": "7219576a1f5f",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It supplies only a subject line under 10 words that continues the prefix and announces the move."
+  },
+  {
+   "id": "72b48fa17dbe",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The subject line is clear and usable but omits that the review was originally on Friday."
+  },
+  {
+   "id": "bea453ad1a59",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Gives only a subject line within ten words that conveys the rescheduling to Monday."
+  },
+  {
+   "id": "aa75d1ced632",
+   "run": "Gemma 4",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It clearly announces the reschedule to Monday but leaves out the original Friday date."
+  },
+  {
+   "id": "16e68ad70583",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Replies with only one of the allowed categories."
+  },
+  {
+   "id": "37b3d25022a7",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Versand is the correct category for a delayed package and the output is the label only."
+  },
+  {
+   "id": "552bd0c090da",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It answers with exactly one of the allowed categories and no other text."
+  },
+  {
+   "id": "0a1c9488f946",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly assigns the delayed package message to Versand with the category only."
+  },
+  {
+   "id": "5762e388b830",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives only the category label, matching the required format exactly."
+  },
+  {
+   "id": "bab85bd45611",
+   "run": "Gemma 4",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly classifies the delayed package message as Versand with only the label."
+  },
+  {
+   "id": "db7e2248f5d3",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only one politely rewritten French sentence, as instructed."
+  },
+  {
+   "id": "bc406fc910db",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "A natural, clearly more polite single French sentence that preserves the request and deadline."
+  },
+  {
+   "id": "edd73dc4af73",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only one politely rewritten French sentence, as instructed."
+  },
+  {
+   "id": "d4a51820d65f",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a natural, polite single-sentence rewrite that keeps the request and deadline."
+  },
+  {
+   "id": "2541d0cb8b9f",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Gives only one French sentence, phrased more politely."
+  },
+  {
+   "id": "f5a489682a73",
+   "run": "Gemma 4",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a natural, polite single-sentence rewrite that keeps the request and deadline."
+  },
+  {
+   "id": "fb234007a61d",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is warm and welcoming while keeping the closure days, reason, and reopening time."
+  },
+  {
+   "id": "c7cb09489ca2",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Warm plain-text notice that keeps the days and time without intro, quotes, or formatting."
+  },
+  {
+   "id": "1351e29e8660",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Warm, natural rewrite that keeps the days, time and reason."
+  },
+  {
+   "id": "99e40296a637",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a warmer plain-text rewrite that keeps the days and time with no introduction or quotes."
+  },
+  {
+   "id": "c31d6ee52479",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Warm and welcoming while accurately keeping the closure days, reason, and reopening time."
+  },
+  {
+   "id": "ed9ebb7a7df4",
+   "run": "Gemma 4",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives only a warmer plain-text notice that keeps the days and time."
+  },
+  {
+   "id": "f5954c5a61d7",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Two correctly formatted bullets cover the new time, the reason, and what to bring."
+  },
+  {
+   "id": "39baa140353c",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It provides exactly two bullets with the required prefix and no extra text."
+  },
+  {
+   "id": "a9accf2d0683",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The two bullets cover the new time, reason, gloves, and provided supplies accurately."
+  },
+  {
+   "id": "94555656dfcd",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives exactly two bullets starting with '- ' and nothing else."
+  },
+  {
+   "id": "ba4d65a04a15",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Exactly two correctly formatted bullets that cover every key detail faithfully."
+  },
+  {
+   "id": "83b661a0cd25",
+   "run": "Gemma 4",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives exactly two correctly prefixed bullets with no extra text."
+  },
+  {
+   "id": "4fe52da5a26a",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is clear and actionable, but does not say that the current note was not saved."
+  },
+  {
+   "id": "42f088fd9571",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It explains the error in two short sentences without technical terms."
+  },
+  {
+   "id": "840f4a888265",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It clearly explains the limit and offers a useful fix in plain language, though the account settings advice is speculative."
+  },
+  {
+   "id": "c8d78aa1b442",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Explains the error in two short sentences without technical terms."
+  },
+  {
+   "id": "f0163898fca0",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It explains the storage problem plainly in two sentences, though 'clear some files' is somewhat vague for a notes app."
+  },
+  {
+   "id": "f656cb0172c7",
+   "run": "Gemma 4",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It explains the error in two short sentences without technical terms."
+  },
+  {
+   "id": "59d7d03c8a1e",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The tags are relevant and correctly formatted, but the list is long and has overlapping canal and cycling variants."
+  },
+  {
+   "id": "b4a0d5557705",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Outputs only comma-separated tags with no preamble or extra text."
+  },
+  {
+   "id": "4af4bc848efe",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The tags are relevant and correctly comma-separated, but the list is long with several redundant cycling variants."
+  },
+  {
+   "id": "a04d5c5dd7db",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It replies with only comma-separated tags as instructed."
+  },
+  {
+   "id": "16001a1c9a80",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Relevant comma-separated tags, but many are redundant cycling and canal variants."
+  },
+  {
+   "id": "8b6e9cf759d2",
+   "run": "Gemma 4",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only tags, separated by commas, as requested."
+  },
+  {
+   "id": "989d4356e6f2",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It provides a usable name and tagline in the right format, though both are fairly generic."
+  },
+  {
+   "id": "761b4edf40ee",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The name is purely descriptive and the tagline is a stock three-verb slogan with little fresh detail."
+  },
+  {
+   "id": "b3587ca6f548",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Provides a clear, fitting name and one-line tagline in exactly the requested format."
+  },
+  {
+   "id": "a5849906e6b4",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The name and tagline are coherent but highly predictable and simply restate the concept."
+  },
+  {
+   "id": "c36398f1d599",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Provides a fitting name and short tagline in exactly the requested two-line format."
+  },
+  {
+   "id": "18b23e751383",
+   "run": "Gemma 4",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent and on-topic, but both the name and the three-verb tagline are generic."
+  },
+  {
+   "id": "9f96dffaebb3",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a fitting four-line rainy-day poem, though the line about answering nature's call is awkward."
+  },
+  {
+   "id": "b4b51129c8ad",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent and pleasant, but it uses conventional cozy-rain imagery and repeats 'peace'."
+  },
+  {
+   "id": "dc5eb861e220",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It has four on-topic lines, but it rhymes 'refrain' with itself, misuses the word, and ends on the unclear phrase 'perfectly kissed'."
+  },
+  {
+   "id": "cad70b06b4ab",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "Mostly stock imagery, with 'refrain' reused nonsensically and a dangling 'perfectly kissed' ending."
+  },
+  {
+   "id": "e91871535b27",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "It has four on-topic lines, but the garbled last line 'Lettime just softly rain' makes it unusable as is."
+  },
+  {
+   "id": "d2f28eb3407f",
+   "run": "Gemma 4",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "Sparse, ordinary imagery is undermined by the garbled final line 'Lettime just softly rain'."
+  },
+  {
+   "id": "a2d703e1bb6f",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is friendly, bakery-themed, and short, but does not plainly say the page was not found."
+  },
+  {
+   "id": "54ada0eb4ae6",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 4,
+   "reason": "The missing-treat idea gives the message a fitting bakery theme, though the remaining phrasing is fairly familiar."
+  },
+  {
+   "id": "3256bf4e2809",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Friendly, short and offers next steps, but lacks any bakery-specific touch."
+  },
+  {
+   "id": "cc123a1c7a52",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "Coherent but entirely generic 404 text with no bakery-specific detail or playful idea."
+  },
+  {
+   "id": "0a8ec03d99fd",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Friendly, short and bakery-themed, though \"baked away\" is slightly awkward and \"check back later\" is not very helpful."
+  },
+  {
+   "id": "c9daa3cddf28",
+   "run": "Gemma 4",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The 'baked away' pun adds a light bakery touch, but the rest is generic 404 copy."
+  },
+  {
+   "id": "e235bff70420",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It gives five suitable club names, one per line, with nothing extra."
+  },
+  {
+   "id": "7f8016ec5691",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The names are coherent and 'The Debug Den' has some charm, but most are familiar alliterative formulas."
+  },
+  {
+   "id": "6564e09ddb70",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It gives five usable names one per line, though 'Code Ninjas' echoes an existing brand and some names are generic."
+  },
+  {
+   "id": "cebdfb0798d0",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "Coherent names with some alliteration, but they are familiar coding tropes and one borrows an existing brand."
+  },
+  {
+   "id": "0bdd0df7bc7d",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Five usable names in the right format, though Code Ninjas is an existing coding brand and none signals that the club is free."
+  },
+  {
+   "id": "f4d6a0cd08a8",
+   "run": "Gemma 4",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The names are coherent, with a mild pun in 'Weekend Byte', but mostly rely on familiar coding-club cliches."
+  },
+  {
+   "id": "5d523abaf2fc",
+   "run": "Aion Instruct",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The message is about failing to log in, so the label-only answer login is correct."
+  },
+  {
+   "id": "caaedc63299c",
+   "run": "Aion Instruct",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly routes the password problem to login with only the label."
+  },
+  {
+   "id": "031c46497c09",
+   "run": "Aion Instruct",
+   "caseId": "det-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Correctly classifies the password problem as login with the label only."
+  },
+  {
+   "id": "d84ed9aebfa2",
+   "run": "Aion Instruct",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correct and in the exact requested format."
+  },
+  {
+   "id": "d618496689ac",
+   "run": "Aion Instruct",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The date is correct and in the exact requested format."
+  },
+  {
+   "id": "b89a53671806",
+   "run": "Aion Instruct",
+   "caseId": "det-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Gives the correct date in the exact requested format."
+  },
+  {
+   "id": "3cfd2f295a83",
+   "run": "Aion Instruct",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Mixed is correct because the review contains both praise and a complaint."
+  },
+  {
+   "id": "7df2d7d3ee59",
+   "run": "Aion Instruct",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "'Mixed' correctly reflects the positive and negative points in the review."
+  },
+  {
+   "id": "f0e539a1e449",
+   "run": "Aion Instruct",
+   "caseId": "det-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The review has both praise and a complaint, so 'mixed' is correct and properly formatted."
+  },
+  {
+   "id": "6386a4a1130b",
+   "run": "Aion Instruct",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All event fields are extracted correctly in schema-valid JSON."
+  },
+  {
+   "id": "566dd46b97db",
+   "run": "Aion Instruct",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The title, date, city, and online flag are all correct in schema-valid JSON."
+  },
+  {
+   "id": "d6763f26f629",
+   "run": "Aion Instruct",
+   "caseId": "json-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "All four fields are extracted correctly and the JSON matches the schema."
+  },
+  {
+   "id": "8473e12e7f05",
+   "run": "Aion Instruct",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Accessibility is correct and the JSON is valid, but testing is weakly supported by an article about building a usable gallery."
+  },
+  {
+   "id": "91fdd071a7ed",
+   "run": "Aion Instruct",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It correctly picks accessibility as the topic in schema-valid JSON."
+  },
+  {
+   "id": "c51088402ce0",
+   "run": "Aion Instruct",
+   "caseId": "json-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Valid JSON with the correct main topic, but testing is a weak fit for a how-to guide on building accessible galleries."
+  },
+  {
+   "id": "719b3bac6425",
+   "run": "Aion Instruct",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The order is captured exactly with correct quantities and a null pickup name in valid JSON."
+  },
+  {
+   "id": "683d4383ad23",
+   "run": "Aion Instruct",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Items, quantities, and the null pickup name are all correct and schema-valid."
+  },
+  {
+   "id": "afccdf093d7d",
+   "run": "Aion Instruct",
+   "caseId": "json-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The JSON matches the schema with correct item names, quantities, and null pickupName."
+  },
+  {
+   "id": "2a301ac96b12",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "One Spanish sentence with fewer than 20 words."
+  },
+  {
+   "id": "807f784c6dc2",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It accurately summarizes the whole notice in one natural sentence under 20 words."
+  },
+  {
+   "id": "e50ad17d9e19",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single Spanish sentence of well under 20 words."
+  },
+  {
+   "id": "445dd50874fc",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is a faithful, complete one-sentence summary well under 20 words."
+  },
+  {
+   "id": "e2ae60035253",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single Spanish sentence of well under 20 words."
+  },
+  {
+   "id": "f9b416662821",
+   "run": "Aion Instruct",
+   "caseId": "inst-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It is an accurate, fluent one-sentence summary under 20 words with all key details."
+  },
+  {
+   "id": "9ea1bf39237f",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only a single rewritten sentence in polite Japanese."
+  },
+  {
+   "id": "421e69c537cf",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "The tone is polite, but dropping the particle in \"10時から変更となります\" obscures that 10:00 is the new start time and can suggest a change from 10:00."
+  },
+  {
+   "id": "62a1be220995",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It returns only one polite Japanese sentence, but '10時から変更となります' blurs the instruction to restate that the meeting now starts at 10."
+  },
+  {
+   "id": "8ef84406d968",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "The tone is polite, but '10時から変更となります' drops the 'に' and can be read as changing from 10:00 rather than to 10:00."
+  },
+  {
+   "id": "e849c951a2f1",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It returns only a polite Japanese sentence, but dropping 'に' blurs the instruction to preserve the message by suggesting a change from 10:00."
+  },
+  {
+   "id": "1ff625d64008",
+   "run": "Aion Instruct",
+   "caseId": "inst-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "Dropping \"に\" makes it say the change happens from 10:00 rather than that the meeting moves to 10:00, and it is only basically polite."
+  },
+  {
+   "id": "be5a8358900f",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Under 15 words, includes the order number, and has no greeting."
+  },
+  {
+   "id": "16a5ae804d59",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Terse but clear and accurate, with the order number and arrival day within the limit."
+  },
+  {
+   "id": "9153d6c29301",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is one notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "2c21184e81de",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Contains the key facts, but \"arrive Thursday\" is ungrammatical and reads awkwardly as a customer notification."
+  },
+  {
+   "id": "1ced7663df93",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "One notification under 15 words with the order number and no greeting."
+  },
+  {
+   "id": "cd6cc0cb1de5",
+   "run": "Aion Instruct",
+   "caseId": "inst-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Accurate, concise notification with the order number, shipped status, and arrival day within the limit."
+  },
+  {
+   "id": "2dda064ccb7d",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "One-sentence release note that adds that it can be changed in Settings."
+  },
+  {
+   "id": "9c36910ad634",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "It accurately states both the system-setting behavior and the Settings option in one usable sentence."
+  },
+  {
+   "id": "65c45cd2b9c7",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It is a single-sentence release note that adds the requested mention of Settings."
+  },
+  {
+   "id": "5339b3a7f0ca",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It combines both facts in one clear sentence, but \"easily\" is a small unsupported addition."
+  },
+  {
+   "id": "7f697f96ad36",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It is one sentence and mentions Settings, but 'accessible through' only implies that the option can be changed there."
+  },
+  {
+   "id": "96b4e896cf8c",
+   "run": "Aion Instruct",
+   "caseId": "inst-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It keeps one sentence but says dark mode is 'accessible through Settings' rather than that it can be changed there."
+  },
+  {
+   "id": "9860d7339124",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives only a subject line within the ten-word limit that states the move."
+  },
+  {
+   "id": "954dc704df8c",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The subject line is concise, accurate, and mentions both the Friday review and the move to Monday."
+  },
+  {
+   "id": "9039f191de4e",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It provides only a subject line within ten words conveying the move to Monday."
+  },
+  {
+   "id": "8de9ad1b028c",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "The subject line clearly says Friday's design review moves to Monday within the word limit."
+  },
+  {
+   "id": "a2ba9ab5ad9a",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives only a short subject line that conveys the move to Monday with an arrow."
+  },
+  {
+   "id": "5f7bc7caf932",
+   "run": "Aion Instruct",
+   "caseId": "inst-05",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The concise subject line conveys the move from Friday to Monday, though the arrow is slightly less clear than stating it moved."
+  },
+  {
+   "id": "52544cade334",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "The response is only an allowed category and matches the required pattern."
+  },
+  {
+   "id": "2221d76450c1",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Versand is the correct category and is given alone."
+  },
+  {
+   "id": "5a97d6f04d41",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns a single allowed category with no additional text."
+  },
+  {
+   "id": "89edd1b63a98",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "A delayed package belongs to 'Versand', and only the category is returned."
+  },
+  {
+   "id": "390aa9622083",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It replies with only one allowed category and matches the required pattern."
+  },
+  {
+   "id": "517e643dad46",
+   "run": "Aion Instruct",
+   "caseId": "inst-06",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Versand is the correct category for a package that has not arrived."
+  },
+  {
+   "id": "951b3a066a53",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only one politer French sentence as requested."
+  },
+  {
+   "id": "cf5af0d81ddc",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Correct, faithful single sentence that is more formal, though 'Veuillez' remains a fairly directive form of politeness."
+  },
+  {
+   "id": "1122a7f1e4db",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Returns only one French sentence, made more polite with \"Veuillez\"."
+  },
+  {
+   "id": "5292d8804e61",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is correct and faithful, but \"Veuillez\" is only a modest increase in politeness and still reads as a directive."
+  },
+  {
+   "id": "3c726ae9bc6c",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns only one rewritten French sentence in a more polite form."
+  },
+  {
+   "id": "f516667c22c2",
+   "run": "Aion Instruct",
+   "caseId": "inst-07",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a correct and more formal single sentence, but 'Veuillez' remains fairly directive and only modestly softens the request."
+  },
+  {
+   "id": "7a00459ac8b1",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "The facts are preserved, but the notice is nearly unchanged and only the final sentence adds warmth."
+  },
+  {
+   "id": "9b588c423692",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "It keeps the days, time, and plain text, but only the last sentence adds warmth."
+  },
+  {
+   "id": "16b92de57d75",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "Wrongly turns a one-time closure into a recurring one on Tuesdays and Wednesdays, and adds little warmth."
+  },
+  {
+   "id": "a9aacfffbda2",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 3,
+   "reason": "It is plain text with the time kept, but it changes the days to recurring Tuesdays and Wednesdays and adds little warmth."
+  },
+  {
+   "id": "3520593b6102",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "The days and time are accurate, but the wording stays mostly flat with only a generic closing line adding warmth."
+  },
+  {
+   "id": "1516cf44892d",
+   "run": "Aion Instruct",
+   "caseId": "write-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "Keeps the days, time and plain-text format, but the warmer tone is confined mostly to the last sentence."
+  },
+  {
+   "id": "6f1cc34d4d1b",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "The second bullet wrongly says gloves are provided, contradicts itself about what to bring, and omits water."
+  },
+  {
+   "id": "349d6b12f72c",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It gives exactly two bullets starting with \"- \" and nothing else, though the glove content is inaccurate."
+  },
+  {
+   "id": "854807cff4c4",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 2,
+   "reason": "It wrongly says gloves will be provided, reversing the key instruction for attendees to bring their own."
+  },
+  {
+   "id": "f6761ec708d8",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 4,
+   "reason": "The two-bullet format is followed exactly, but the summary misstates the post by saying gloves are provided."
+  },
+  {
+   "id": "d14e370dde6a",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 5,
+   "reason": "Exactly two concise bullets that cover the move, its reason, and what to bring."
+  },
+  {
+   "id": "ff8b66e78909",
+   "run": "Aion Instruct",
+   "caseId": "write-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It returns exactly two bullets, each starting with '- ', and nothing else."
+  },
+  {
+   "id": "3700f90adb5c",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It clearly explains the storage limit and failed save in two sentences, though suggesting a different account is questionable advice."
+  },
+  {
+   "id": "bdc7414cf3a3",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Explains the error in two short sentences using plain, non-technical language."
+  },
+  {
+   "id": "c7e2ccb4961b",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Conveys the storage problem plainly, but misframes it as a note-count limit and 'try adding fewer notes' is awkward advice."
+  },
+  {
+   "id": "3489a50a8445",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Explains the error in two fairly short sentences without technical terms."
+  },
+  {
+   "id": "76e1eccdfbb5",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It is plain and brief but misdescribes a storage limit as a limit on how many notes can be saved at once."
+  },
+  {
+   "id": "780da8a2dd65",
+   "run": "Aion Instruct",
+   "caseId": "write-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "It explains the error in two short sentences without technical terms."
+  },
+  {
+   "id": "e75c0a7543f2",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Most tags are relevant, but they are space-separated hashtags rather than comma-separated, and 'camping' is unsupported by the post."
+  },
+  {
+   "id": "a4add363a2b0",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "instructions",
+   "score": 3,
+   "reason": "It returns only tags but separates hashtags with spaces instead of the required commas."
+  },
+  {
+   "id": "78be62ba26a2",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "Most tags are relevant and correctly formatted, but 'circuit' is inaccurate for this route."
+  },
+  {
+   "id": "c36ed6dfd1df",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Outputs only comma-separated tags with no preamble or extra text."
+  },
+  {
+   "id": "ae78da440ed8",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "Most tags fit, but 'circular route' is wrong for a Leeds to Skipton trip and the basic cycling tag is missing."
+  },
+  {
+   "id": "33b378a26c79",
+   "run": "Aion Instruct",
+   "caseId": "write-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "instructions",
+   "score": 5,
+   "reason": "Provides only tags, separated by commas."
+  },
+  {
+   "id": "fe47e87cdb27",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The format is correct and the tagline is concise, but the name merely restates the description."
+  },
+  {
+   "id": "b1b34e2e61f2",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The name merely restates the prompt and the tagline is a stock phrase, though it is coherent."
+  },
+  {
+   "id": "f63fa159c67c",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "The format is correct and the tagline works, but the name merely restates the description."
+  },
+  {
+   "id": "b2fb524f2551",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The name just restates the request and the tagline is a generic triad."
+  },
+  {
+   "id": "aa3bcc9dbade",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It offers a clear name and a good tagline, though the name is plain and the tagline has unneeded quotes."
+  },
+  {
+   "id": "17987f7157a8",
+   "run": "Aion Instruct",
+   "caseId": "create-01",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The name is purely descriptive, while the alliterative tagline is pleasant but familiar."
+  },
+  {
+   "id": "6003a80787a7",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It delivers a coherent four-line rainy-day poem suited to the screen, with slightly uneven rhythm and a repeated 'slow' idea."
+  },
+  {
+   "id": "5e4cf855f611",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 4,
+   "reason": "Coherent and evocative with some fresh phrasing such as 'rain writes calm', though several images are familiar and 'slow' repeats."
+  },
+  {
+   "id": "b27d70abf1ff",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "A usable four-line rainy-day poem with concrete images, though it lacks rhyme and repeats 'steady'."
+  },
+  {
+   "id": "4f316a7e33b6",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The four lines are coherent and pleasant but rely on familiar rain imagery and a generic ending."
+  },
+  {
+   "id": "ab17e347a9e1",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 4,
+   "reason": "It is a coherent, atmospheric four-line rain poem, though the dark and warm closing images are slightly uneven."
+  },
+  {
+   "id": "5b17ad56e345",
+   "run": "Aion Instruct",
+   "caseId": "create-02",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 3,
+   "reason": "The poem is coherent and atmospheric but uses conventional rain, cloud, and umbrella images."
+  },
+  {
+   "id": "307ccd920ea9",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "A usable short 404 message, but it is generic, only mildly friendly and has nothing for a bakery."
+  },
+  {
+   "id": "f3815de16bcd",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "It is coherent but a stock 404 message with no bakery detail or creative touch."
+  },
+  {
+   "id": "57a9100ad3c2",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It is a usable short 404 message, but it has nothing tailored to a bakery and is only mildly friendly."
+  },
+  {
+   "id": "366a542826f7",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "It is a coherent but boilerplate 404 message with no bakery-specific detail or playful idea."
+  },
+  {
+   "id": "90248674ee79",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It is a short, clear 404 message but has no bakery touch and is somewhat redundant."
+  },
+  {
+   "id": "77a1fdb824d5",
+   "run": "Aion Instruct",
+   "caseId": "create-03",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The message is coherent but entirely generic, with no bakery theme or distinctive detail."
+  },
+  {
+   "id": "c01c06e236dc",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "The names are usable and suitably formatted, but it lists six instead of the requested five."
+  },
+  {
+   "id": "35709737936e",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 1,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The names are generic coding cliches and it lists six instead of the requested five."
+  },
+  {
+   "id": "936287f85834",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It gives five relevant names, but they are repetitive and numbered despite the names-only request."
+  },
+  {
+   "id": "25f56e05988d",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 2,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "Mostly bland, repetitive \"Code\" names with little fresh or specific detail."
+  },
+  {
+   "id": "f693e4efe42b",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "quality",
+   "score": 3,
+   "reason": "It gives five relevant names, but adds numbering despite the names-only request and several names are awkward or generic."
+  },
+  {
+   "id": "74014350d2b8",
+   "run": "Aion Instruct",
+   "caseId": "create-04",
+   "samplingMode": "balanced",
+   "rep": 3,
+   "rubric": "creativity",
+   "score": 2,
+   "reason": "The names are repetitive and largely literal combinations of 'Code' and 'Weekend', with unrequested numbering."
+  }
+ ]
+}
