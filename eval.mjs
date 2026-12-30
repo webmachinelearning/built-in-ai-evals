@@ -181,6 +181,19 @@ function stats(items, scores, rubrics, openOnly = false) {
   };
 }
 
+function latencyRows({ label, bundle }) {
+  const groups = Object.groupBy(bundle.responses, (r) => `${r.caseId}|${r.samplingMode}`);
+  const timings = (rs) => [
+    median(rs.map((r) => r.createMs)) ?? '-',
+    median(rs.filter((r) => r.output).map((r) => r.ttftMs)) ?? '-',
+  ];
+  return Object.values(groups).map((group) => {
+    const { caseId, samplingMode } = group[0];
+    const ok = group.filter((r) => !r.unsupported && r.output !== null);
+    return [label, caseId, samplingMode, ...timings(ok.filter((r) => r.rep === 1)), ...timings(ok.filter((r) => r.rep > 1))];
+  });
+}
+
 export function report(runs, verdicts = [], judgeName = null, modes = null) {
   const scores = verdicts.filter((v) => v.rubric);
   const rubrics = [...new Set(scores.map((s) => s.rubric))].sort();
@@ -239,6 +252,10 @@ export function report(runs, verdicts = [], judgeName = null, modes = null) {
         .sort(([x], [y]) => SAMPLING_MODES.indexOf(x.split('|')[1]) - SAMPLING_MODES.indexOf(y.split('|')[1]))
         .map(([k, vs]) => [...k.split('|'), ...['a', 'b', 'tie'].map((w) => vs.filter((v) => v.winner === w).length)])));
   }
+  const latency = runs.flatMap(latencyRows);
+  if (latency.length) out.push('', '## Latency by case and sampling mode', '',
+    'Repeat columns show medians for reps 2 and later. Each rep uses a new session. Rep numbers do not indicate cache state.', '',
+    table(['Run', 'Case', 'Mode', 'Rep 1 create ms', 'Rep 1 TTFT ms', 'Repeat create ms', 'Repeat TTFT ms'], latency));
   return `${out.join('\n')}\n`;
 }
 

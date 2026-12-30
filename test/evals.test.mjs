@@ -132,6 +132,53 @@ test('run() records unsupported languages apart from errors, and stops runaway o
   assert.equal(partialAvail.balanced, 'available');
 });
 
+test('report separates session creation and first text even when a stream is empty or a repetition is missing', async (t) => {
+  const c = { id: 'x', category: 'deterministic', prompt: 'Yes?' };
+  const timings = [[500, 800], [30, null], [10, 20]];
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const LanguageModel = {
+    async availability() { return 'available'; },
+    async create() {
+      const [create, first] = timings.shift();
+      now += create;
+      return {
+        async *promptStreaming() {
+          yield '';
+          if (first !== null) { now += first; yield 'yes'; }
+        },
+        destroy() {},
+      };
+    },
+  };
+  const { responses } = await run({ LanguageModel, cases: [c], modes: ['balanced'], reps: 3 });
+  const row = (rs) => report([{ label: 'A', bundle: { env: {}, cases: [c], responses: rs } }])
+    .split('\n').find((line) => line.startsWith('| A | x | balanced |'));
+  assert.equal(row(responses), '| A | x | balanced | 500 | 800 | 30 | 20 |');
+  assert.equal(row(responses.slice(0, 2)), '| A | x | balanced | 500 | 800 | 30 | - |');
+  assert.equal(row(responses.slice(1)), '| A | x | balanced | - | - | 30 | 20 |');
+});
+
+test('report groups latency by bundle, case and mode without promoting later repetitions', () => {
+  const cases = ['x', 'y'].map((id) => ({ id, category: 'deterministic', prompt: 'Yes?' }));
+  const r = (rep, createMs, ttftMs) => ({ caseId: 'x', samplingMode: 'balanced', rep, createMs, ttftMs, output: 'yes' });
+  const runs = [{ label: 'A', bundle: { env: {}, cases, responses: [
+    { ...r(1, 100, 200), output: null, error: 'stream failed' }, r(2, 0, 0),
+    // Older runners could record a time for an empty chunk.
+    { ...r(1, 40, 10), caseId: 'y', output: '' }, { ...r(3, 4, 5), caseId: 'y' },
+    { ...r(1, 6, 7), samplingMode: 'creative' },
+  ] } }, { label: 'B', bundle: { env: {}, cases, responses: [
+    r(3, 8, 11), r(1, 90, 120), r(2, 6, 13), r(4, 10, 12), { ...r(5, 999, 999), unsupported: true, output: null },
+  ] } }];
+  const md = report(runs);
+  assert.match(md, /\| Run \| Case \| Mode \| Rep 1 create ms \| Rep 1 TTFT ms \| Repeat create ms \| Repeat TTFT ms \|/);
+  assert.match(md, /\| A \| x \| balanced \| - \| - \| 0 \| 0 \|/);
+  assert.match(md, /\| A \| y \| balanced \| 40 \| - \| 4 \| 5 \|/);
+  assert.match(md, /\| A \| x \| creative \| 6 \| 7 \| - \| - \|/);
+  assert.match(md, /\| B \| x \| balanced \| 90 \| 120 \| 8 \| 12 \|/);
+  assert.doesNotMatch(report(filterModes(runs, ['creative'])), /\| balanced \|/);
+});
+
 test('report, judge tasks, and verdicts', async () => {
   const c = { id: 'x', category: 'creative', prompt: 'Name a color.', checks: { maxWords: 3 } };
   const env = { samplingModeSupported: true, browsers: [{ brand: 'Google Chrome', version: '161' }] };

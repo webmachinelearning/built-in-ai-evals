@@ -93,12 +93,18 @@ The report (`report.md`, plus `report.json` with failures and any judge verdicts
 
 | Section | Shows |
 | --- | --- |
-| Runs | Per bundle: browser, `samplingMode` support, errors, unsupported responses, check pass rate, loops (repeated phrases, or output cut off at 2,000 characters), time to first token |
+| Runs | Per bundle: browser, `samplingMode` support, errors, unsupported responses, check pass rate, loops (repeated phrases, or output cut off at 2,000 characters), median time to first text (TTFT) across repetitions |
 | By category | Check pass rates, output uniqueness (to catch unstable answers), and loops per category |
 | By sampling mode | Per mode: checks pass, loops, and median TTFT across all categories; variety metrics across repetitions of writing and creative cases only (`Variety n`, unique outputs, Distinct-2, Jaccard distance mean and min-max range, where 0 is identical and 1 is disjoint) |
 | Cases | Each case's pass rate per bundle, showing which cases are portable across models |
 | Failures | Failing `(run, case)` pairs with failed check names or errors and a sample output |
 | A/B | For two bundles: A better, B better, or Interchangeable (either response would work for a developer) |
+| Latency by case and sampling mode | Session creation time and TTFT for repetition 1 and the medians for later repetitions in each bundle |
+
+Each repetition creates a new session (`createMs`). TTFT (`ttftMs`) starts at `promptStreaming()` and ends at the first non-empty chunk.
+The latency table skips errors and unsupported responses. An empty stream contributes only its creation time.
+A dash means no measurement was available. If repetition 1 is missing or failed, later repetitions still count as repeats.
+Repetition order alone does not tell you whether the implementation used a cache.
 
 Check pass rates count errors and loops (truncated or repeated) as failures, and leave out unsupported responses.
 Judges never see the browser, model, or sampling mode, and A/B comparisons alternate response order.
